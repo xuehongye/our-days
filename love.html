@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffe6ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>我们在一起</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    min-height:100vh;color:#3d2c3e;
+    background:linear-gradient(160deg,#ffe6ef 0%,#f3e7ff 45%,#e6f0ff 100%);
+    background-attachment:fixed;
+    display:flex;justify-content:center;
+    padding:28px 16px 56px;
+  }
+  .wrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:16px}
+  .card{
+    background:rgba(255,255,255,.72);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid rgba(255,255,255,.85);
+    border-radius:24px;padding:24px;
+    box-shadow:0 10px 34px rgba(170,130,180,.16);
+  }
+  .hero{text-align:center;padding:32px 24px 28px}
+  .hero .label{font-size:14px;color:#a08aa8;letter-spacing:.08em}
+  .hero .num{
+    font-size:68px;font-weight:800;line-height:1.05;margin:10px 0 6px;
+    font-variant-numeric:tabular-nums;
+    background:linear-gradient(135deg,#ff6b9d,#a06bff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:beat 2.4s ease-in-out infinite;
+  }
+  @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+  .hero .unit{font-size:18px;font-weight:600;color:#b08ab8}
+  .hero .since{margin-top:14px;font-size:13px;color:#a89ab0}
+  .title{font-size:15px;font-weight:700;color:#7a5c86;margin-bottom:14px}
+  .item{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 0;border-bottom:1px dashed rgba(180,150,190,.28);
+  }
+  .item:last-child{border-bottom:none;padding-bottom:0}
+  .item:first-child{padding-top:0}
+  .item .name{font-size:15px;font-weight:600;color:#4a3a52}
+  .item .sub{font-size:12px;color:#a89ab0;margin-top:3px}
+  .item .right{text-align:right}
+  .item .days{font-size:15px;font-weight:700;color:#e0568a;font-variant-numeric:tabular-nums}
+  .item .days.today{color:#ff4d8d}
+  footer{text-align:center;font-size:12px;color:#b8a8c0;padding-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card hero">
+    <div class="label">我们已经在一起</div>
+    <div class="num" id="days">–</div>
+    <div class="unit">天</div>
+    <div class="since" id="since"></div>
+  </div>
+
+  <div class="card">
+    <div class="title">🎉 重要的日子</div>
+    <div id="list"></div>
+  </div>
+
+  <footer>Made with 💕</footer>
+</div>
+
+<script>
+/* ========= 只改这里 ========= */
+const CONFIG = {
+  startDate: '2026-10-06',        // 在一起的日子
+  countTodayAsFirstDay: true,     // 在一起当天算第 1 天
+  events: [
+    { name: '她的生日', date: '2000-02-19', emoji: '🎂' },
+    { name: '我的生日', date: '1996-02-06', emoji: '🎂' },
+    { name: '在一起纪念日', date: '2026-10-06', emoji: '💕', anniversary: true }
+  ]
+};
+/* =========================== */
+
+const DAY = 86400000;
+
+function toUTC(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return Date.UTC(y, m - 1, d);
+}
+function todayUTC() {
+  const n = new Date();
+  return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+}
+function diffDays(a, b) { return Math.round((b - a) / DAY); }
+
+function nextOccurrence(dateStr) {
+  const [, m, d] = dateStr.split('-').map(Number);
+  const y = new Date().getFullYear();
+  let t = Date.UTC(y, m - 1, d);
+  if (t < todayUTC()) t = Date.UTC(y + 1, m - 1, d);
+  return t;
+}
+
+// 在一起天数
+const days = diffDays(toUTC(CONFIG.startDate), todayUTC())
+           + (CONFIG.countTodayAsFirstDay ? 1 : 0);
+document.getElementById('days').textContent = days;
+
+const [sy, sm, sd] = CONFIG.startDate.split('-').map(Number);
+document.getElementById('since').textContent = `始于 ${sy}年${sm}月${sd}日`;
+
+// 重要日子列表
+const rows = CONFIG.events.map(ev => {
+  const t = nextOccurrence(ev.date);
+  return { ...ev, target: t, left: diffDays(todayUTC(), t) };
+}).sort((a, b) => a.left - b.left);
+
+document.getElementById('list').innerHTML = rows.map(ev => {
+  const d = new Date(ev.target);
+  const dateLabel = `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
+  const leftLabel = ev.left === 0 ? '就是今天 🎉' : `还有 ${ev.left} 天`;
+
+  let sub = dateLabel;
+  if (ev.anniversary) {
+    const startY = Number(CONFIG.startDate.split('-')[0]);
+    const yearDiff = d.getUTCFullYear() - startY;
+    sub = `${d.getUTCFullYear()}年${dateLabel} · 第 ${yearDiff} 周年`;
+  }
+
+  return `<div class="item">
+    <div>
+      <div class="name">${ev.emoji || ''} ${ev.name}</div>
+      <div class="sub">${sub}</div>
+    </div>
+    <div class="right">
+      <div class="days ${ev.left === 0 ? 'today' : ''}">${leftLabel}</div>
+    </div>
+  </div>`;
+}).join('');
+</script>
+</body>
+</html>
