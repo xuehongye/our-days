@@ -36,6 +36,8 @@
   @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
   .hero .unit{font-size:18px;font-weight:600;color:#b08ab8}
   .hero .since{margin-top:14px;font-size:13px;color:#a89ab0}
+  /* 新增：认识天数那一行 */
+  .hero .meet{margin-top:8px;font-size:13px;font-weight:600;color:#b08ab8}
   .title{font-size:15px;font-weight:700;color:#7a5c86;margin-bottom:14px}
   .item{
     display:flex;align-items:center;justify-content:space-between;
@@ -58,6 +60,7 @@
     <div class="num" id="days">–</div>
     <div class="unit">天</div>
     <div class="since" id="since"></div>
+    <div class="meet" id="meet"></div>
   </div>
 
   <div class="card">
@@ -72,10 +75,12 @@
 /* ========= 只改这里 ========= */
 const CONFIG = {
   startDate: '2026-10-06',        // 在一起的日子
-  countTodayAsFirstDay: true,     // 在一起当天算第 1 天
+  meetDate: '2026-09-06',         // 【新增】认识的日子，不想显示就设为空字符串 ''
+  countTodayAsFirstDay: true,     // 当天算第 1 天
   events: [
-    { name: '她的生日', date: '2000-02-19', emoji: '🎂' },
+    { name: '她的生日', date: '2000-02-29', emoji: '🎂' },
     { name: '我的生日', date: '1996-02-06', emoji: '🎂' },
+    // { name: '认识纪念日', date: '2026-09-06', emoji: '👋', anniversary: true },
     { name: '在一起纪念日', date: '2026-10-06', emoji: '💕', anniversary: true }
   ]
 };
@@ -109,6 +114,16 @@ document.getElementById('days').textContent = days;
 const [sy, sm, sd] = CONFIG.startDate.split('-').map(Number);
 document.getElementById('since').textContent = `始于 ${sy}年${sm}月${sd}日`;
 
+// 【新增】认识天数
+if (CONFIG.meetDate) {
+  const [my, mm, md] = CONFIG.meetDate.split('-').map(Number);
+  const meetDays = diffDays(toUTC(CONFIG.meetDate), todayUTC())
+                 + (CONFIG.countTodayAsFirstDay ? 1 : 0);
+  document.getElementById('meet').textContent = `认识于 ${my}年${mm}月${md}日 · 第 ${meetDays} 天`;
+} else {
+  document.getElementById('meet').style.display = 'none';
+}
+
 // 重要日子列表
 const rows = CONFIG.events.map(ev => {
   const t = nextOccurrence(ev.date);
@@ -122,7 +137,8 @@ document.getElementById('list').innerHTML = rows.map(ev => {
 
   let sub = dateLabel;
   if (ev.anniversary) {
-    const startY = Number(CONFIG.startDate.split('-')[0]);
+    // 周年数按该事件自己的起始年份算（认识纪念日、在一起纪念日各算各的）
+    const startY = Number(ev.date.split('-')[0]);
     const yearDiff = d.getUTCFullYear() - startY;
     sub = `${d.getUTCFullYear()}年${dateLabel} · 第 ${yearDiff} 周年`;
   }
