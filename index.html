@@ -36,7 +36,6 @@
   @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
   .hero .unit{font-size:18px;font-weight:600;color:#b08ab8}
   .hero .since{margin-top:14px;font-size:13px;color:#a89ab0}
-  /* 新增：认识天数那一行 */
   .hero .meet{margin-top:8px;font-size:13px;font-weight:600;color:#b08ab8}
   .title{font-size:15px;font-weight:700;color:#7a5c86;margin-bottom:14px}
   .item{
@@ -56,7 +55,7 @@
 <body>
 <div class="wrap">
   <div class="card hero">
-    <div class="label">我们已经在一起</div>
+    <div class="label" id="heroLabel">我们已经在一起</div>
     <div class="num" id="days">–</div>
     <div class="unit">天</div>
     <div class="since" id="since"></div>
@@ -74,13 +73,17 @@
 <script>
 /* ========= 只改这里 ========= */
 const CONFIG = {
-  startDate: '2026-10-06',        // 在一起的日子
-  meetDate: '2026-09-06',         // 【新增】认识的日子，不想显示就设为空字符串 ''
-  countTodayAsFirstDay: true,     // 当天算第 1 天
+  startDate: '2026-10-06',        // 在一起（阳历）
+  meetDate: '2026-09-06',         // 认识（阳历）
+  countTodayAsFirstDay: true,
+
   events: [
-    { name: '她的生日', date: '2000-02-29', emoji: '🎂' },
-    { name: '我的生日', date: '1996-02-06', emoji: '🎂' },
-    // { name: '认识纪念日', date: '2026-09-06', emoji: '👋', anniversary: true },
+    // 农历生日：lunar: { month, day }；month 1=正月…12=腊月；day 1~30
+    { name: '我的生日', lunar: { month: 2, day: 6 }, emoji: '🎂' },
+    { name: '她的生日', lunar: { month: 2, day: 29 }, emoji: '🎂' },
+
+    // 阳历纪念日
+    { name: '认识纪念日', date: '2026-09-06', emoji: '👋', anniversary: true },
     { name: '在一起纪念日', date: '2026-10-06', emoji: '💕', anniversary: true }
   ]
 };
@@ -88,65 +91,166 @@ const CONFIG = {
 
 const DAY = 86400000;
 
-function toUTC(dateStr) {
+/* ---------- 农历数据表 1900–2100 ---------- */
+const lunarInfo = [
+  0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+  0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+  0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+  0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+  0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+  0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+  0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+  0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+  0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+  0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+  0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+  0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+  0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+  0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+  0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+  0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
+  0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+  0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+  0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+  0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
+  0x0d520
+];
+
+function leapMonth(y){ return lunarInfo[y - 1900] & 0xf; }
+function leapDays(y){
+  if(leapMonth(y)) return (lunarInfo[y - 1900] & 0x10000) ? 30 : 29;
+  return 0;
+}
+function monthDays(y, m){
+  return (lunarInfo[y - 1900] & (0x10000 >> m)) ? 30 : 29;
+}
+function lYearDays(y){
+  let sum = 348;
+  for(let i = 0x8000; i > 0x8; i >>= 1) sum += (lunarInfo[y - 1900] & i) ? 1 : 0;
+  return sum + leapDays(y);
+}
+
+/* 农历 y 年 m 月 d 日 → 公历 { y, m, d } */
+function lunar2solar(y, m, d, isLeap = false){
+  if(y < 1900 || y > 2100) throw new Error('年份超出范围');
+  let offset = 0;
+  for(let i = 1900; i < y; i++) offset += lYearDays(i);
+
+  const leap = leapMonth(y);
+  for(let i = 1; i < m; i++){
+    offset += monthDays(y, i);
+    if(leap === i) offset += leapDays(y);
+  }
+  if(isLeap && leap === m) offset += monthDays(y, m);
+
+  const realDay = Math.min(d, monthDays(y, m));
+  offset += realDay - 1;
+
+  const dt = new Date(Date.UTC(1900, 0, 31) + offset * DAY);
+  return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+}
+
+/* ---------- 通用日期工具 ---------- */
+function toUTC(dateStr){
   const [y, m, d] = dateStr.split('-').map(Number);
   return Date.UTC(y, m - 1, d);
 }
-function todayUTC() {
+function todayUTC(){
   const n = new Date();
   return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
 }
-function diffDays(a, b) { return Math.round((b - a) / DAY); }
+function diffDays(a, b){ return Math.round((b - a) / DAY); }
 
-function nextOccurrence(dateStr) {
+function nextOccurrence(dateStr){
   const [, m, d] = dateStr.split('-').map(Number);
   const y = new Date().getFullYear();
   let t = Date.UTC(y, m - 1, d);
-  if (t < todayUTC()) t = Date.UTC(y + 1, m - 1, d);
+  if(t < todayUTC()) t = Date.UTC(y + 1, m - 1, d);
   return t;
 }
 
-// 在一起天数
-const days = diffDays(toUTC(CONFIG.startDate), todayUTC())
-           + (CONFIG.countTodayAsFirstDay ? 1 : 0);
-document.getElementById('days').textContent = days;
+function nextLunarOccurrence(month, day, isLeap){
+  const today = todayUTC();
+  const startY = new Date().getFullYear();
+  for(let i = 0; i < 3; i++){
+    try{
+      const s = lunar2solar(startY + i, month, day, !!isLeap);
+      const t = Date.UTC(s.y, s.m - 1, s.d);
+      if(t >= today) return t;
+    }catch(e){}
+  }
+  return null;
+}
 
+const CN_MONTHS = ['','正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','冬月','腊月'];
+const CN_DAYS = ['','初一','初二','初三','初四','初五','初六','初七','初八','初九','初十',
+  '十一','十二','十三','十四','十五','十六','十七','十八','十九','二十',
+  '廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+
+/* ---------- 主卡片 ---------- */
+const today = todayUTC();
 const [sy, sm, sd] = CONFIG.startDate.split('-').map(Number);
-document.getElementById('since').textContent = `始于 ${sy}年${sm}月${sd}日`;
+const rawDays = diffDays(toUTC(CONFIG.startDate), today);
 
-// 【新增】认识天数
-if (CONFIG.meetDate) {
+if(rawDays < 0){
+  document.getElementById('heroLabel').textContent = '距离我们在一起还有';
+  document.getElementById('days').textContent = -rawDays;
+  document.getElementById('since').textContent = `将于 ${sy}年${sm}月${sd}日 开始`;
+}else{
+  document.getElementById('days').textContent = rawDays + (CONFIG.countTodayAsFirstDay ? 1 : 0);
+  document.getElementById('since').textContent = `始于 ${sy}年${sm}月${sd}日`;
+}
+
+if(CONFIG.meetDate){
   const [my, mm, md] = CONFIG.meetDate.split('-').map(Number);
-  const meetDays = diffDays(toUTC(CONFIG.meetDate), todayUTC())
-                 + (CONFIG.countTodayAsFirstDay ? 1 : 0);
-  document.getElementById('meet').textContent = `认识于 ${my}年${mm}月${md}日 · 第 ${meetDays} 天`;
-} else {
+  const meetRaw = diffDays(toUTC(CONFIG.meetDate), today);
+  if(meetRaw < 0){
+    document.getElementById('meet').textContent = `认识于 ${my}年${mm}月${md}日（还有 ${-meetRaw} 天）`;
+  }else{
+    document.getElementById('meet').textContent =
+      `认识于 ${my}年${mm}月${md}日 · 第 ${meetRaw + (CONFIG.countTodayAsFirstDay ? 1 : 0)} 天`;
+  }
+}else{
   document.getElementById('meet').style.display = 'none';
 }
 
-// 重要日子列表
-const rows = CONFIG.events.map(ev => {
-  const t = nextOccurrence(ev.date);
-  return { ...ev, target: t, left: diffDays(todayUTC(), t) };
-}).sort((a, b) => a.left - b.left);
+/* ---------- 事件解析 ---------- */
+function resolveEvent(ev){
+  let target, sub;
 
-document.getElementById('list').innerHTML = rows.map(ev => {
-  const d = new Date(ev.target);
-  const dateLabel = `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
-  const leftLabel = ev.left === 0 ? '就是今天 🎉' : `还有 ${ev.left} 天`;
-
-  let sub = dateLabel;
-  if (ev.anniversary) {
-    // 周年数按该事件自己的起始年份算（认识纪念日、在一起纪念日各算各的）
-    const startY = Number(ev.date.split('-')[0]);
-    const yearDiff = d.getUTCFullYear() - startY;
-    sub = `${d.getUTCFullYear()}年${dateLabel} · 第 ${yearDiff} 周年`;
+  if(ev.lunar){
+    target = nextLunarOccurrence(ev.lunar.month, ev.lunar.day, ev.lunar.leap);
+    if(target === null) return null;
+    const d = new Date(target);
+    const lunarLabel = `农历${CN_MONTHS[ev.lunar.month]}${CN_DAYS[ev.lunar.day]}`;
+    const solarLabel = `公历 ${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
+    sub = `${lunarLabel} · ${solarLabel}`;
+  }else{
+    target = nextOccurrence(ev.date);
+    const d = new Date(target);
+    const dateLabel = `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
+    sub = dateLabel;
+    if(ev.anniversary){
+      const startY = Number(ev.date.split('-')[0]);
+      const yd = d.getUTCFullYear() - startY;
+      sub = yd > 0
+        ? `${d.getUTCFullYear()}年${dateLabel} · 第 ${yd} 周年`
+        : `${d.getUTCFullYear()}年${dateLabel}`;
+    }
   }
 
+  const left = diffDays(todayUTC(), target);
+  return { ...ev, target, left, sub };
+}
+
+const rows = CONFIG.events.map(resolveEvent).filter(Boolean).sort((a, b) => a.left - b.left);
+
+document.getElementById('list').innerHTML = rows.map(ev => {
+  const leftLabel = ev.left === 0 ? '就是今天 🎉' : `还有 ${ev.left} 天`;
   return `<div class="item">
     <div>
       <div class="name">${ev.emoji || ''} ${ev.name}</div>
-      <div class="sub">${sub}</div>
+      <div class="sub">${ev.sub}</div>
     </div>
     <div class="right">
       <div class="days ${ev.left === 0 ? 'today' : ''}">${leftLabel}</div>
