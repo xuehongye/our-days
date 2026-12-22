@@ -78,9 +78,9 @@ const CONFIG = {
   countTodayAsFirstDay: true,
 
   events: [
-    // 农历生日：lunar: { month, day }；month 1=正月…12=腊月；day 1~30
-    { name: '我的生日', lunar: { month: 2, day: 6 }, emoji: '🎂' },
-    { name: '她的生日', lunar: { month: 2, day: 29 }, emoji: '🎂' },
+    // 农历生日：右侧倒计时按农历动态换算；左侧副标题显示出生那年的阳历
+    { name: '我的生日', birthYear: 1996, lunar: { month: 2, day: 6 }, emoji: '🎂' },
+    { name: '她的生日', birthYear: 2000, lunar: { month: 2, day: 29 }, emoji: '🎂' },
 
     // 阳历纪念日
     { name: '认识纪念日', date: '2026-09-06', emoji: '👋', anniversary: true },
@@ -197,7 +197,8 @@ if(rawDays < 0){
   document.getElementById('days').textContent = -rawDays;
   document.getElementById('since').textContent = `将于 ${sy}年${sm}月${sd}日 开始`;
 }else{
-  document.getElementById('days').textContent = rawDays + (CONFIG.countTodayAsFirstDay ? 1 : 0);
+  document.getElementById('days').textContent =
+    rawDays + (CONFIG.countTodayAsFirstDay ? 1 : 0);
   document.getElementById('since').textContent = `始于 ${sy}年${sm}月${sd}日`;
 }
 
@@ -205,7 +206,8 @@ if(CONFIG.meetDate){
   const [my, mm, md] = CONFIG.meetDate.split('-').map(Number);
   const meetRaw = diffDays(toUTC(CONFIG.meetDate), today);
   if(meetRaw < 0){
-    document.getElementById('meet').textContent = `认识于 ${my}年${mm}月${md}日（还有 ${-meetRaw} 天）`;
+    document.getElementById('meet').textContent =
+      `认识于 ${my}年${mm}月${md}日（还有 ${-meetRaw} 天）`;
   }else{
     document.getElementById('meet').textContent =
       `认识于 ${my}年${mm}月${md}日 · 第 ${meetRaw + (CONFIG.countTodayAsFirstDay ? 1 : 0)} 天`;
@@ -219,17 +221,26 @@ function resolveEvent(ev){
   let target, sub;
 
   if(ev.lunar){
+    // 倒计时目标：按今年/明年的农历动态换算
     target = nextLunarOccurrence(ev.lunar.month, ev.lunar.day, ev.lunar.leap);
     if(target === null) return null;
-    const d = new Date(target);
+
     const lunarLabel = `农历${CN_MONTHS[ev.lunar.month]}${CN_DAYS[ev.lunar.day]}`;
-    const solarLabel = `公历 ${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
-    sub = `${lunarLabel} · ${solarLabel}`;
+
+    // 左侧副标题：显示出生那年的公历
+    let birthSolarLabel = '';
+    if(ev.birthYear){
+      const b = lunar2solar(ev.birthYear, ev.lunar.month, ev.lunar.day, !!ev.lunar.leap);
+      birthSolarLabel = ` · 公历 ${b.y}年${b.m}月${b.d}日`;
+    }
+
+    sub = `${lunarLabel}${birthSolarLabel}`;
   }else{
     target = nextOccurrence(ev.date);
     const d = new Date(target);
     const dateLabel = `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
     sub = dateLabel;
+
     if(ev.anniversary){
       const startY = Number(ev.date.split('-')[0]);
       const yd = d.getUTCFullYear() - startY;
@@ -243,7 +254,11 @@ function resolveEvent(ev){
   return { ...ev, target, left, sub };
 }
 
-const rows = CONFIG.events.map(resolveEvent).filter(Boolean).sort((a, b) => a.left - b.left);
+/* ---------- 渲染列表 ---------- */
+const rows = CONFIG.events
+  .map(resolveEvent)
+  .filter(Boolean)
+  .sort((a, b) => a.left - b.left);
 
 document.getElementById('list').innerHTML = rows.map(ev => {
   const leftLabel = ev.left === 0 ? '就是今天 🎉' : `还有 ${ev.left} 天`;
