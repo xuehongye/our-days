@@ -14,20 +14,27 @@
     background:linear-gradient(160deg,#ffe6ef 0%,#f3e7ff 45%,#e6f0ff 100%);
     background-attachment:fixed;
     display:flex;justify-content:center;
-    padding:28px 16px 56px;
+    padding:20px 14px 80px;
   }
-  .wrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:16px}
+  .wrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px}
+  .topbar{display:flex;justify-content:flex-end;gap:8px}
+  .who-btn{
+    border:none;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;
+    background:rgba(255,255,255,.75);color:#8a6b95;cursor:pointer;
+    box-shadow:0 4px 14px rgba(170,130,180,.14);
+  }
+  .who-btn.active{background:linear-gradient(135deg,#ff6b9d,#a06bff);color:#fff}
   .card{
     background:rgba(255,255,255,.72);
     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     border:1px solid rgba(255,255,255,.85);
-    border-radius:24px;padding:24px;
+    border-radius:24px;padding:22px;
     box-shadow:0 10px 34px rgba(170,130,180,.16);
   }
-  .hero{text-align:center;padding:32px 24px 28px}
+  .hero{text-align:center;padding:28px 22px 24px}
   .hero .label{font-size:14px;color:#a08aa8;letter-spacing:.08em}
   .hero .num{
-    font-size:68px;font-weight:800;line-height:1.05;margin:10px 0 6px;
+    font-size:64px;font-weight:800;line-height:1.05;margin:10px 0 6px;
     font-variant-numeric:tabular-nums;
     background:linear-gradient(135deg,#ff6b9d,#a06bff);
     -webkit-background-clip:text;background-clip:text;color:transparent;
@@ -49,11 +56,66 @@
   .item .right{text-align:right}
   .item .days{font-size:15px;font-weight:700;color:#e0568a;font-variant-numeric:tabular-nums}
   .item .days.today{color:#ff4d8d}
-  footer{text-align:center;font-size:12px;color:#b8a8c0;padding-top:6px}
+  .tabs{display:flex;gap:8px;background:rgba(255,255,255,.55);padding:6px;border-radius:999px}
+  .tab{
+    flex:1;text-align:center;padding:9px 0;border-radius:999px;font-size:13px;font-weight:700;
+    color:#8a6b95;cursor:pointer;border:none;background:transparent;
+  }
+  .tab.active{background:#fff;color:#e0568a;box-shadow:0 4px 12px rgba(170,130,180,.15)}
+  .panel{display:none}
+  .panel.active{display:flex;flex-direction:column;gap:12px}
+  .row{display:flex;gap:8px}
+  input, textarea{
+    width:100%;border:1px solid rgba(180,150,190,.35);border-radius:14px;
+    padding:11px 13px;font-size:14px;outline:none;background:rgba(255,255,255,.9);
+    color:#3d2c3e;font-family:inherit;
+  }
+  textarea{resize:none;min-height:70px}
+  .btn{
+    border:none;border-radius:14px;padding:11px 16px;font-size:14px;font-weight:700;
+    background:linear-gradient(135deg,#ff6b9d,#a06bff);color:#fff;cursor:pointer;
+    white-space:nowrap;
+  }
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-ghost{background:rgba(255,255,255,.85);color:#8a6b95;border:1px solid rgba(180,150,190,.3)}
+  .msg{
+    padding:12px;border-radius:16px;background:rgba(255,255,255,.78);
+    border:1px solid rgba(255,255,255,.9);
+  }
+  .msg .meta{font-size:12px;color:#a89ab0;margin-bottom:5px;display:flex;justify-content:space-between}
+  .msg .text{font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+  .empty{text-align:center;font-size:13px;color:#b8a8c0;padding:14px 0}
+  .wish{
+    display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;
+    background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.9);
+  }
+  .wish input[type=checkbox]{width:18px;height:18px;accent-color:#ff6b9d;flex:none}
+  .wish .wtext{flex:1;font-size:14px;line-height:1.4;word-break:break-word}
+  .wish.done .wtext{text-decoration:line-through;color:#b8a8c0}
+  .wish .del{
+    border:none;background:transparent;color:#d8a8bd;font-size:16px;cursor:pointer;padding:4px;
+  }
+  .check-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .check-box{
+    text-align:center;padding:16px 10px;border-radius:18px;
+    background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.9);
+  }
+  .check-box.done{background:linear-gradient(135deg,#ffe3ee,#efe1ff)}
+  .check-box .who{font-size:13px;color:#8a6b95;font-weight:700}
+  .check-box .state{font-size:16px;font-weight:800;margin-top:6px;color:#e0568a}
+  .check-box .note{font-size:12px;color:#a89ab0;margin-top:4px;word-break:break-word}
+  .hint{font-size:12px;color:#a89ab0;line-height:1.6}
+  .err{font-size:12px;color:#d64570;background:#fff0f5;padding:10px 12px;border-radius:12px;word-break:break-word}
+  footer{text-align:center;font-size:12px;color:#b8a8c0;padding-top:2px}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="topbar">
+    <button class="who-btn active" id="whoMe">我</button>
+    <button class="who-btn" id="whoHer">她</button>
+  </div>
+
   <div class="card hero">
     <div class="label" id="heroLabel">我们已经在一起</div>
     <div class="num" id="days">–</div>
@@ -67,31 +129,69 @@
     <div id="list"></div>
   </div>
 
+  <div class="tabs">
+    <button class="tab active" data-tab="board">留言板</button>
+    <button class="tab" data-tab="wish">心愿清单</button>
+    <button class="tab" data-tab="checkin">双人打卡</button>
+  </div>
+
+  <!-- 留言板 -->
+  <div class="card panel active" id="panel-board">
+    <div class="row">
+      <textarea id="msgInput" placeholder="写点什么…"></textarea>
+    </div>
+    <button class="btn" id="msgSend">发送留言</button>
+    <div id="msgList"></div>
+    <div class="err" id="msgErr" style="display:none"></div>
+  </div>
+
+  <!-- 心愿清单 -->
+  <div class="card panel" id="panel-wish">
+    <div class="row">
+      <input id="wishInput" placeholder="想一起做的事…">
+      <button class="btn" id="wishAdd">添加</button>
+    </div>
+    <div id="wishList"></div>
+    <div class="err" id="wishErr" style="display:none"></div>
+  </div>
+
+  <!-- 双人打卡 -->
+  <div class="card panel" id="panel-checkin">
+    <div class="title" id="todayTitle">今天</div>
+    <div class="check-grid" id="checkGrid"></div>
+    <div class="row">
+      <input id="checkNote" placeholder="今天想说的话（可选）">
+      <button class="btn" id="checkBtn">打卡</button>
+    </div>
+    <div class="hint" id="checkHint">今天两人都打卡后，这里会显示连续打卡天数。</div>
+    <div class="err" id="checkErr" style="display:none"></div>
+  </div>
+
   <footer>Made with 💕</footer>
 </div>
 
 <script>
-/* ========= 只改这里 ========= */
-const CONFIG = {
-  startDate: '2026-10-06',        // 在一起（阳历）
-  meetDate: '2026-09-06',         // 认识（阳历）
-  countTodayAsFirstDay: true,
+/* ========= 1. 只改 Supabase 这两行 ========= */
+const SUPABASE = {
+  url: 'https://meavyvzfrdsfyldpctqf.supabase.co',
+  key: 'sb_publishable_vk0sARUs44MAXdvuT8V18w_9jpxM-pk'
+};
 
+/* ========= 2. 日期配置（保留你已确认的） ========= */
+const CONFIG = {
+  startDate: '2026-10-06',
+  meetDate: '2026-09-06',
+  countTodayAsFirstDay: true,
   events: [
-    // 农历生日：右侧倒计时按农历动态换算；左侧副标题显示出生那年的阳历
     { name: '我的生日', birthYear: 1996, lunar: { month: 2, day: 6 }, emoji: '🎂' },
     { name: '她的生日', birthYear: 2000, lunar: { month: 2, day: 29 }, emoji: '🎂' },
-
-    // 阳历纪念日
     { name: '认识纪念日', date: '2026-09-06', emoji: '👋', anniversary: true },
     { name: '在一起纪念日', date: '2026-10-06', emoji: '💕', anniversary: true }
   ]
 };
-/* =========================== */
 
+/* ---------- 农历表与换算（原逻辑保留） ---------- */
 const DAY = 86400000;
-
-/* ---------- 农历数据表 1900–2100 ---------- */
 const lunarInfo = [
   0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
   0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
@@ -115,163 +215,391 @@ const lunarInfo = [
   0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
   0x0d520
 ];
-
-function leapMonth(y){ return lunarInfo[y - 1900] & 0xf; }
-function leapDays(y){
-  if(leapMonth(y)) return (lunarInfo[y - 1900] & 0x10000) ? 30 : 29;
-  return 0;
-}
-function monthDays(y, m){
-  return (lunarInfo[y - 1900] & (0x10000 >> m)) ? 30 : 29;
-}
+function leapMonth(y){ return lunarInfo[y-1900] & 0xf; }
+function leapDays(y){ return leapMonth(y) ? ((lunarInfo[y-1900] & 0x10000) ? 30 : 29) : 0; }
+function monthDays(y,m){ return (lunarInfo[y-1900] & (0x10000 >> m)) ? 30 : 29; }
 function lYearDays(y){
-  let sum = 348;
-  for(let i = 0x8000; i > 0x8; i >>= 1) sum += (lunarInfo[y - 1900] & i) ? 1 : 0;
-  return sum + leapDays(y);
+  let s=348;
+  for(let i=0x8000;i>0x8;i>>=1) s += (lunarInfo[y-1900] & i) ? 1 : 0;
+  return s + leapDays(y);
 }
-
-/* 农历 y 年 m 月 d 日 → 公历 { y, m, d } */
-function lunar2solar(y, m, d, isLeap = false){
-  if(y < 1900 || y > 2100) throw new Error('年份超出范围');
-  let offset = 0;
-  for(let i = 1900; i < y; i++) offset += lYearDays(i);
-
+function lunar2solar(y,m,d,isLeap=false){
+  let offset=0;
+  for(let i=1900;i<y;i++) offset += lYearDays(i);
   const leap = leapMonth(y);
-  for(let i = 1; i < m; i++){
-    offset += monthDays(y, i);
-    if(leap === i) offset += leapDays(y);
+  for(let i=1;i<m;i++){
+    offset += monthDays(y,i);
+    if(leap===i) offset += leapDays(y);
   }
-  if(isLeap && leap === m) offset += monthDays(y, m);
-
-  const realDay = Math.min(d, monthDays(y, m));
-  offset += realDay - 1;
-
-  const dt = new Date(Date.UTC(1900, 0, 31) + offset * DAY);
-  return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+  if(isLeap && leap===m) offset += monthDays(y,m);
+  offset += Math.min(d, monthDays(y,m)) - 1;
+  const dt = new Date(Date.UTC(1900,0,31) + offset*DAY);
+  return { y: dt.getUTCFullYear(), m: dt.getUTCMonth()+1, d: dt.getUTCDate() };
 }
-
-/* ---------- 通用日期工具 ---------- */
-function toUTC(dateStr){
-  const [y, m, d] = dateStr.split('-').map(Number);
-  return Date.UTC(y, m - 1, d);
-}
-function todayUTC(){
-  const n = new Date();
-  return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
-}
-function diffDays(a, b){ return Math.round((b - a) / DAY); }
-
-function nextOccurrence(dateStr){
-  const [, m, d] = dateStr.split('-').map(Number);
-  const y = new Date().getFullYear();
-  let t = Date.UTC(y, m - 1, d);
-  if(t < todayUTC()) t = Date.UTC(y + 1, m - 1, d);
+function toUTC(str){ const [y,m,d]=str.split('-').map(Number); return Date.UTC(y,m-1,d); }
+function todayUTC(){ const n=new Date(); return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()); }
+function diffDays(a,b){ return Math.round((b-a)/DAY); }
+function nextOccurrence(str){
+  const [,m,d]=str.split('-').map(Number);
+  const y=new Date().getFullYear();
+  let t=Date.UTC(y,m-1,d);
+  if(t<todayUTC()) t=Date.UTC(y+1,m-1,d);
   return t;
 }
-
-function nextLunarOccurrence(month, day, isLeap){
-  const today = todayUTC();
-  const startY = new Date().getFullYear();
-  for(let i = 0; i < 3; i++){
+function nextLunarOccurrence(month,day,isLeap){
+  const today=todayUTC(), sy=new Date().getFullYear();
+  for(let i=0;i<3;i++){
     try{
-      const s = lunar2solar(startY + i, month, day, !!isLeap);
-      const t = Date.UTC(s.y, s.m - 1, s.d);
-      if(t >= today) return t;
+      const s=lunar2solar(sy+i,month,day,!!isLeap);
+      const t=Date.UTC(s.y,s.m-1,s.d);
+      if(t>=today) return t;
     }catch(e){}
   }
   return null;
 }
-
-const CN_MONTHS = ['','正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','冬月','腊月'];
-const CN_DAYS = ['','初一','初二','初三','初四','初五','初六','初七','初八','初九','初十',
+const CN_MONTHS=['','正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','冬月','腊月'];
+const CN_DAYS=['','初一','初二','初三','初四','初五','初六','初七','初八','初九','初十',
   '十一','十二','十三','十四','十五','十六','十七','十八','十九','二十',
   '廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
 
-/* ---------- 主卡片 ---------- */
+/* ---------- 原主卡片与日期渲染 ---------- */
 const today = todayUTC();
-const [sy, sm, sd] = CONFIG.startDate.split('-').map(Number);
+const [sy,sm,sd] = CONFIG.startDate.split('-').map(Number);
 const rawDays = diffDays(toUTC(CONFIG.startDate), today);
-
 if(rawDays < 0){
-  document.getElementById('heroLabel').textContent = '距离我们在一起还有';
-  document.getElementById('days').textContent = -rawDays;
-  document.getElementById('since').textContent = `将于 ${sy}年${sm}月${sd}日 开始`;
+  document.getElementById('heroLabel').textContent='距离我们在一起还有';
+  document.getElementById('days').textContent=-rawDays;
+  document.getElementById('since').textContent=`将于 ${sy}年${sm}月${sd}日 开始`;
 }else{
-  document.getElementById('days').textContent =
-    rawDays + (CONFIG.countTodayAsFirstDay ? 1 : 0);
-  document.getElementById('since').textContent = `始于 ${sy}年${sm}月${sd}日`;
+  document.getElementById('days').textContent=rawDays+(CONFIG.countTodayAsFirstDay?1:0);
+  document.getElementById('since').textContent=`始于 ${sy}年${sm}月${sd}日`;
 }
-
 if(CONFIG.meetDate){
-  const [my, mm, md] = CONFIG.meetDate.split('-').map(Number);
-  const meetRaw = diffDays(toUTC(CONFIG.meetDate), today);
-  if(meetRaw < 0){
-    document.getElementById('meet').textContent =
-      `认识于 ${my}年${mm}月${md}日（还有 ${-meetRaw} 天）`;
+  const [my,mm,md]=CONFIG.meetDate.split('-').map(Number);
+  const meetRaw=diffDays(toUTC(CONFIG.meetDate),today);
+  if(meetRaw<0){
+    document.getElementById('meet').textContent=`认识于 ${my}年${mm}月${md}日（还有 ${-meetRaw} 天）`;
   }else{
-    document.getElementById('meet').textContent =
-      `认识于 ${my}年${mm}月${md}日 · 第 ${meetRaw + (CONFIG.countTodayAsFirstDay ? 1 : 0)} 天`;
+    document.getElementById('meet').textContent=`认识于 ${my}年${mm}月${md}日 · 第 ${meetRaw+(CONFIG.countTodayAsFirstDay?1:0)} 天`;
   }
 }else{
-  document.getElementById('meet').style.display = 'none';
+  document.getElementById('meet').style.display='none';
 }
-
-/* ---------- 事件解析 ---------- */
 function resolveEvent(ev){
   let target, sub;
-
   if(ev.lunar){
-    // 倒计时目标：按今年/明年的农历动态换算
-    target = nextLunarOccurrence(ev.lunar.month, ev.lunar.day, ev.lunar.leap);
-    if(target === null) return null;
-
-    const lunarLabel = `农历${CN_MONTHS[ev.lunar.month]}${CN_DAYS[ev.lunar.day]}`;
-
-    // 左侧副标题：显示出生那年的公历
-    let birthSolarLabel = '';
+    target=nextLunarOccurrence(ev.lunar.month,ev.lunar.day,ev.lunar.leap);
+    if(target===null) return null;
+    const lunarLabel=`农历${CN_MONTHS[ev.lunar.month]}${CN_DAYS[ev.lunar.day]}`;
+    let birth='';
     if(ev.birthYear){
-      const b = lunar2solar(ev.birthYear, ev.lunar.month, ev.lunar.day, !!ev.lunar.leap);
-      birthSolarLabel = ` · 公历 ${b.y}年${b.m}月${b.d}日`;
+      const b=lunar2solar(ev.birthYear,ev.lunar.month,ev.lunar.day,!!ev.lunar.leap);
+      birth=` · 公历 ${b.y}年${b.m}月${b.d}日`;
     }
-
-    sub = `${lunarLabel}${birthSolarLabel}`;
+    sub=`${lunarLabel}${birth}`;
   }else{
-    target = nextOccurrence(ev.date);
-    const d = new Date(target);
-    const dateLabel = `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`;
-    sub = dateLabel;
-
+    target=nextOccurrence(ev.date);
+    const d=new Date(target);
+    const label=`${d.getUTCMonth()+1}月${d.getUTCDate()}日`;
+    sub=label;
     if(ev.anniversary){
-      const startY = Number(ev.date.split('-')[0]);
-      const yd = d.getUTCFullYear() - startY;
-      sub = yd > 0
-        ? `${d.getUTCFullYear()}年${dateLabel} · 第 ${yd} 周年`
-        : `${d.getUTCFullYear()}年${dateLabel}`;
+      const startY=Number(ev.date.split('-')[0]);
+      const yd=d.getUTCFullYear()-startY;
+      sub = yd>0 ? `${d.getUTCFullYear()}年${label} · 第 ${yd} 周年` : `${d.getUTCFullYear()}年${label}`;
     }
   }
-
-  const left = diffDays(todayUTC(), target);
-  return { ...ev, target, left, sub };
+  const left=diffDays(todayUTC(),target);
+  return {...ev,target,left,sub};
 }
-
-/* ---------- 渲染列表 ---------- */
-const rows = CONFIG.events
-  .map(resolveEvent)
-  .filter(Boolean)
-  .sort((a, b) => a.left - b.left);
-
-document.getElementById('list').innerHTML = rows.map(ev => {
-  const leftLabel = ev.left === 0 ? '就是今天 🎉' : `还有 ${ev.left} 天`;
+const rows=CONFIG.events.map(resolveEvent).filter(Boolean).sort((a,b)=>a.left-b.left);
+document.getElementById('list').innerHTML=rows.map(ev=>{
+  const leftLabel=ev.left===0?'就是今天 🎉':`还有 ${ev.left} 天`;
   return `<div class="item">
     <div>
-      <div class="name">${ev.emoji || ''} ${ev.name}</div>
+      <div class="name">${ev.emoji||''} ${ev.name}</div>
       <div class="sub">${ev.sub}</div>
     </div>
-    <div class="right">
-      <div class="days ${ev.left === 0 ? 'today' : ''}">${leftLabel}</div>
-    </div>
+    <div class="right"><div class="days ${ev.left===0?'today':''}">${leftLabel}</div></div>
   </div>`;
 }).join('');
+
+/* =====================================================
+   下面开始是 Supabase 留言板 / 心愿清单 / 双人打卡
+   ===================================================== */
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+
+// 身份：我 / 她（存本地，换手机需重新选）
+let ME = localStorage.getItem('couple_me') || '我';
+const whoMe = document.getElementById('whoMe');
+const whoHer = document.getElementById('whoHer');
+function renderWho(){
+  whoMe.classList.toggle('active', ME === '我');
+  whoHer.classList.toggle('active', ME === '她');
+}
+whoMe.onclick = () => { ME = '我'; localStorage.setItem('couple_me', ME); renderWho(); loadCheckins(); };
+whoHer.onclick = () => { ME = '她'; localStorage.setItem('couple_me', ME); renderWho(); loadCheckins(); };
+renderWho();
+
+// 标签切换
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    if(btn.dataset.tab === 'board') loadMessages();
+    if(btn.dataset.tab === 'wish') loadWishes();
+    if(btn.dataset.tab === 'checkin') loadCheckins();
+  };
+});
+
+// 统一的 REST 请求函数（不用 supabase-js，避免 CDN 加载失败）
+async function sb(table, { method='GET', query='', body=null, prefer='' } = {}){
+  if(!SUPABASE.url || !SUPABASE.key || SUPABASE.url.includes('你的项目')){
+    throw new Error('请先在代码里填写 SUPABASE.url 和 SUPABASE.key');
+  }
+  const headers = {
+    'apikey': SUPABASE.key,
+    'Authorization': `Bearer ${SUPABASE.key}`,
+    'Content-Type': 'application/json'
+  };
+  if(prefer) headers['Prefer'] = prefer;
+
+  const res = await fetch(`${SUPABASE.url}/rest/v1/${table}${query}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined
+  });
+
+  const text = await res.text();
+
+  if(!res.ok){
+    throw new Error(`${res.status} ${text}`);
+  }
+
+  // 201 / 204 且返回空内容时，直接返回 null，避免 JSON 解析报错
+  if(res.status === 204 || !text){
+    return null;
+  }
+
+  return JSON.parse(text);
+}
+
+function localDateStr(d = new Date()){
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function fmtTime(iso){
+  const d = new Date(iso);
+  return `${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+/* ---------------- 留言板 ---------------- */
+const msgList = document.getElementById('msgList');
+const msgInput = document.getElementById('msgInput');
+const msgErr = document.getElementById('msgErr');
+
+async function loadMessages(){
+  msgErr.style.display = 'none';
+  try{
+    const data = await sb('messages', { query: '?select=*&order=created_at.desc&limit=50' });
+    if(!data || !data.length){
+      msgList.innerHTML = '<div class="empty">还没有留言，写第一句吧 💌</div>';
+      return;
+    }
+    msgList.innerHTML = data.map(m => `
+      <div class="msg" style="margin-top:10px">
+        <div class="meta"><span>${esc(m.author)}</span><span>${fmtTime(m.created_at)}</span></div>
+        <div class="text">${esc(m.content)}</div>
+      </div>
+    `).join('');
+  }catch(e){
+    msgErr.style.display = 'block';
+    msgErr.textContent = '加载留言失败：' + e.message;
+  }
+}
+
+document.getElementById('msgSend').onclick = async () => {
+  const content = msgInput.value.trim();
+  if(!content) return;
+  const btn = document.getElementById('msgSend');
+  btn.disabled = true;
+  msgErr.style.display = 'none';
+  try{
+    await sb('messages', {
+      method: 'POST',
+      body: { author: ME, content },
+      prefer: 'return=minimal'
+    });
+    msgInput.value = '';
+    await loadMessages();
+  }catch(e){
+    msgErr.style.display = 'block';
+    msgErr.textContent = '发送失败：' + e.message;
+  }finally{
+    btn.disabled = false;
+  }
+};
+
+/* ---------------- 心愿清单 ---------------- */
+const wishList = document.getElementById('wishList');
+const wishInput = document.getElementById('wishInput');
+const wishErr = document.getElementById('wishErr');
+
+async function loadWishes(){
+  wishErr.style.display = 'none';
+  try{
+    const data = await sb('wishes', { query: '?select=*&order=done.asc,created_at.desc' });
+    if(!data || !data.length){
+      wishList.innerHTML = '<div class="empty">还没有心愿，添加一条吧 ✨</div>';
+      return;
+    }
+    wishList.innerHTML = data.map(w => `
+      <div class="wish ${w.done ? 'done' : ''}" data-id="${w.id}" style="margin-top:10px">
+        <input type="checkbox" ${w.done ? 'checked' : ''}>
+        <div class="wtext">${esc(w.title)} <span style="font-size:12px;color:#b8a8c0">· ${esc(w.author)}</span></div>
+        <button class="del" title="删除">✕</button>
+      </div>
+    `).join('');
+
+    wishList.querySelectorAll('.wish').forEach(el => {
+      const id = el.dataset.id;
+      const checkbox = el.querySelector('input');
+      const del = el.querySelector('.del');
+
+      checkbox.onchange = async () => {
+        try{
+          await sb('wishes', {
+            method: 'PATCH',
+            query: `?id=eq.${id}`,
+            body: { done: checkbox.checked, done_at: checkbox.checked ? new Date().toISOString() : null },
+            prefer: 'return=minimal'
+          });
+          el.classList.toggle('done', checkbox.checked);
+        }catch(e){
+          checkbox.checked = !checkbox.checked;
+          wishErr.style.display = 'block';
+          wishErr.textContent = '更新失败：' + e.message;
+        }
+      };
+
+      del.onclick = async () => {
+        try{
+          await sb('wishes', { method: 'DELETE', query: `?id=eq.${id}`, prefer: 'return=minimal' });
+          el.remove();
+          if(!wishList.querySelector('.wish')) wishList.innerHTML = '<div class="empty">还没有心愿，添加一条吧 ✨</div>';
+        }catch(e){
+          wishErr.style.display = 'block';
+          wishErr.textContent = '删除失败：' + e.message;
+        }
+      };
+    });
+  }catch(e){
+    wishErr.style.display = 'block';
+    wishErr.textContent = '加载心愿失败：' + e.message;
+  }
+}
+
+document.getElementById('wishAdd').onclick = async () => {
+  const title = wishInput.value.trim();
+  if(!title) return;
+  const btn = document.getElementById('wishAdd');
+  btn.disabled = true;
+  wishErr.style.display = 'none';
+  try{
+    await sb('wishes', {
+      method: 'POST',
+      body: { author: ME, title },
+      prefer: 'return=minimal'
+    });
+    wishInput.value = '';
+    await loadWishes();
+  }catch(e){
+    wishErr.style.display = 'block';
+    wishErr.textContent = '添加失败：' + e.message;
+  }finally{
+    btn.disabled = false;
+  }
+};
+
+/* ---------------- 双人打卡 ---------------- */
+const checkGrid = document.getElementById('checkGrid');
+const checkBtn = document.getElementById('checkBtn');
+const checkNote = document.getElementById('checkNote');
+const checkErr = document.getElementById('checkErr');
+const checkHint = document.getElementById('checkHint');
+const todayTitle = document.getElementById('todayTitle');
+
+function renderCheckins(todayList){
+  const date = localDateStr();
+  todayTitle.textContent = `${date} 打卡`;
+  const mine = todayList.find(x => x.author === '我');
+  const hers = todayList.find(x => x.author === '她');
+  const iDone = ME === '我' ? !!mine : !!hers;
+  const myRecord = ME === '我' ? mine : hers;
+
+  checkGrid.innerHTML = `
+    <div class="check-box ${mine ? 'done' : ''}">
+      <div class="who">我</div>
+      <div class="state">${mine ? '已打卡 ✅' : '未打卡'}</div>
+      <div class="note">${mine && mine.note ? esc(mine.note) : ''}</div>
+    </div>
+    <div class="check-box ${hers ? 'done' : ''}">
+      <div class="who">她</div>
+      <div class="state">${hers ? '已打卡 ✅' : '未打卡'}</div>
+      <div class="note">${hers && hers.note ? esc(hers.note) : ''}</div>
+    </div>
+  `;
+
+  checkBtn.disabled = iDone;
+  checkBtn.textContent = iDone ? '今天已打卡' : '打卡';
+  checkNote.style.display = iDone ? 'none' : 'block';
+  checkHint.textContent = (mine && hers)
+    ? '今天你们俩都打卡啦 💕'
+    : '双方都打卡后，今天就是完整的一天。';
+}
+
+async function loadCheckins(){
+  checkErr.style.display = 'none';
+  try{
+    const date = localDateStr();
+    const data = await sb('checkins', { query: `?select=*&date=eq.${date}` });
+    renderCheckins(data || []);
+  }catch(e){
+    checkErr.style.display = 'block';
+    checkErr.textContent = '加载打卡失败：' + e.message;
+  }
+}
+
+checkBtn.onclick = async () => {
+  checkErr.style.display = 'none';
+  const date = localDateStr();
+  const note = checkNote.value.trim();
+  checkBtn.disabled = true;
+  try{
+    // 唯一约束 (date, author)，重复打卡会合并更新
+    await sb('checkins', {
+      method: 'POST',
+      query: '?on_conflict=date,author',
+      body: { date, author: ME, note },
+      prefer: 'resolution=merge-duplicates,return=minimal'
+    });
+    checkNote.value = '';
+    await loadCheckins();
+  }catch(e){
+    checkErr.style.display = 'block';
+    checkErr.textContent = '打卡失败：' + e.message;
+    checkBtn.disabled = false;
+  }
+};
+
+/* 初始加载留言板 */
+loadMessages();
 </script>
 </body>
 </html>
