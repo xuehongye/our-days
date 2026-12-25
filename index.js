@@ -194,47 +194,52 @@ if (rawDays >= 0) {
 })();
 
 /* 主舞台：点击大数字冒爱心 */
-(function bindHeroDaysPop(){
-  const daysEl = document.getElementById('days');
-  const heroCard = document.getElementById('heroCard');
-  if(!daysEl || !heroCard) return;
+(function bindHeroDaysPop() {
+  const daysEl = document.getElementById("days");
+  const heroCard = document.getElementById("heroCard");
+  if (!daysEl || !heroCard) return;
 
-  daysEl.addEventListener('click', () => {
-    const emojis = ['💗', '💖', '✨', '💕', '🌸'];
-    for(let i = 0; i < 5; i++){
-      const span = document.createElement('span');
-      span.className = 'hero-pop';
+  daysEl.addEventListener("click", () => {
+    const emojis = ["💗", "💖", "✨", "💕", "🌸"];
+    for (let i = 0; i < 5; i++) {
+      const span = document.createElement("span");
+      span.className = "hero-pop";
       span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-      span.style.setProperty('--dx', (Math.random() * 70 - 35).toFixed(0) + 'px');
+      span.style.setProperty(
+        "--dx",
+        (Math.random() * 70 - 35).toFixed(0) + "px",
+      );
       span.style.left = `calc(50% + ${(Math.random() * 44 - 22).toFixed(0)}px)`;
-      span.style.animationDelay = (i * 40) + 'ms';
+      span.style.animationDelay = i * 40 + "ms";
       heroCard.appendChild(span);
       setTimeout(() => span.remove(), 950);
     }
-    if(navigator.vibrate){
-      try{ navigator.vibrate(20); }catch(e){}
+    if (navigator.vibrate) {
+      try {
+        navigator.vibrate(20);
+      } catch (e) {}
     }
   });
 })();
 
 /* 主舞台：下一个在一起里程碑细进度 */
-(function renderHeroNextMilestone(){
-  const box = document.getElementById('heroNext');
-  const label = document.getElementById('heroNextLabel');
-  const right = document.getElementById('heroNextRight');
-  const fill = document.getElementById('heroNextFill');
-  if(!box || !label || !right || !fill) return;
-  if(rawDays < 0) return;
+(function renderHeroNextMilestone() {
+  const box = document.getElementById("heroNext");
+  const label = document.getElementById("heroNextLabel");
+  const right = document.getElementById("heroNextRight");
+  const fill = document.getElementById("heroNextFill");
+  if (!box || !label || !right || !fill) return;
+  if (rawDays < 0) return;
 
   const ms = nextMilestoneInfo(togetherDays, TOGETHER_MILESTONES);
-  if(!ms) return;
+  if (!ms) return;
 
-  box.style.display = 'block';
-  if(ms.hitToday){
+  box.style.display = "block";
+  if (ms.hitToday) {
     label.textContent = `💞 今天达成「在一起第 ${ms.next} 天」`;
-    right.textContent = '就是今天 🎉';
-    fill.style.width = '100%';
-  }else{
+    right.textContent = "就是今天 🎉";
+    fill.style.width = "100%";
+  } else {
     label.textContent = `💞 下一个里程碑：第 ${ms.next} 天`;
     right.textContent = `还差 ${ms.remain} 天`;
     fill.style.width = `${ms.progress}%`;
@@ -437,18 +442,19 @@ loginPass.addEventListener("keydown", (e) => {
   if (e.key === "Enter") doLogin();
 });
 
-document.getElementById("logoutBtn").onclick = () => {
-  localStorage.removeItem("couple_auth");
+document.getElementById('logoutBtn').onclick = () => {
+  localStorage.removeItem('couple_auth');
   LOGGED_IN = false;
-  loginPass.value = "";
-  loginErr.style.display = "none";
+  loginPass.value = '';
+  loginErr.style.display = 'none';
+  resetPokeState();
   showGate();
 };
 
-function showGate(){
-  document.documentElement.classList.remove('is-logged-in');
-  loginGate.classList.remove('hidden');
-  appWrap.style.display = 'none';
+function showGate() {
+  document.documentElement.classList.remove("is-logged-in");
+  loginGate.classList.remove("hidden");
+  appWrap.style.display = "none";
 }
 
 function enterApp(){
@@ -456,11 +462,17 @@ function enterApp(){
   loginGate.classList.add('hidden');
   appWrap.style.display = 'flex';
   whoBadge.textContent = `当前：${roleLabel(ME)}`;
+
+  // 切换身份先清空上一个身份的戳戳统计
+  resetPokeState();
+  initFunCard();
+
   loadMessages();
   loadWishes();
   loadCheckins();
   loadMoods();
-  setTimeout(initFunCard, 0);
+  loadPokes({ force: true });
+
   requestAnimationFrame(() => initAllStackCarousels());
 }
 /* -----------------------------------------------------
@@ -969,25 +981,29 @@ calNext.onclick = () => {
    8.5 今日心情 / 经期关怀
    ----------------------------------------------------- */
 let latestMoods = [];
-const moodTodayBox = document.getElementById('moodTodayBox');
-const moodCareBox = document.getElementById('moodCareBox');
-const moodGrid = document.getElementById('moodGrid');
-const moodErr = document.getElementById('moodErr');
-const moodDateLabel = document.getElementById('moodDateLabel');
+const moodTodayBox = document.getElementById("moodTodayBox");
+const moodCareBox = document.getElementById("moodCareBox");
+const moodGrid = document.getElementById("moodGrid");
+const moodErr = document.getElementById("moodErr");
+const moodDateLabel = document.getElementById("moodDateLabel");
 
-function renderMoodToday(){
-  if(!moodTodayBox) return;
+function renderMoodToday() {
+  if (!moodTodayBox) return;
 
   const todayStr = localDateStr();
-  if(moodDateLabel) moodDateLabel.textContent = todayStr;
+  if (moodDateLabel) moodDateLabel.textContent = todayStr;
 
-  const meRec = latestMoods.find(m => m.date === todayStr && m.author === '我');
-  const herRec = latestMoods.find(m => m.date === todayStr && m.author === '她');
+  const meRec = latestMoods.find(
+    (m) => m.date === todayStr && m.author === "我",
+  );
+  const herRec = latestMoods.find(
+    (m) => m.date === todayStr && m.author === "她",
+  );
 
-  if(!meRec && !herRec){
+  if (!meRec && !herRec) {
     moodTodayBox.innerHTML = `<div class="mood-empty">今天还没有记录心情，点下面选一个吧 💕</div>`;
-    if(moodCareBox){
-      moodCareBox.style.display = 'none';
+    if (moodCareBox) {
+      moodCareBox.style.display = "none";
     }
     return;
   }
@@ -995,7 +1011,7 @@ function renderMoodToday(){
   const buildRow = (role, rec) => {
     const opt = rec ? getMoodOption(rec.mood) : null;
     const label = roleLabel(role);
-    if(!rec || !opt){
+    if (!rec || !opt) {
       return `
         <div class="mood-current">
           <div class="mood-current-left">
@@ -1006,7 +1022,7 @@ function renderMoodToday(){
       `;
     }
     return `
-      <div class="mood-current ${role === '她' ? 'is-her' : ''}">
+      <div class="mood-current ${role === "她" ? "is-her" : ""}">
         <div class="mood-current-left">
           <span class="mood-current-name">${label}</span>
           <span class="mood-current-pill">${opt.emoji} ${opt.label}</span>
@@ -1015,78 +1031,82 @@ function renderMoodToday(){
     `;
   };
 
-  moodTodayBox.innerHTML = buildRow('我', meRec) + buildRow('她', herRec);
+  moodTodayBox.innerHTML = buildRow("我", meRec) + buildRow("她", herRec);
 
   // 乖乖状态关怀提示优先显示
   const focusRec = herRec || meRec;
   const focusOpt = focusRec ? getMoodOption(focusRec.mood) : null;
 
-  if(moodCareBox && focusOpt && focusOpt.care){
-    if(herRec){
+  if (moodCareBox && focusOpt && focusOpt.care) {
+    if (herRec) {
       moodCareBox.innerHTML = `${focusOpt.emoji} ${focusOpt.care}`;
-      moodCareBox.style.display = 'block';
-    }else if(meRec && ME === '她'){
+      moodCareBox.style.display = "block";
+    } else if (meRec && ME === "她") {
       moodCareBox.innerHTML = `${focusOpt.emoji} ${focusOpt.care}`;
-      moodCareBox.style.display = 'block';
-    }else{
-      moodCareBox.style.display = 'none';
+      moodCareBox.style.display = "block";
+    } else {
+      moodCareBox.style.display = "none";
     }
-  }else if(moodCareBox){
-    moodCareBox.style.display = 'none';
+  } else if (moodCareBox) {
+    moodCareBox.style.display = "none";
   }
 }
 
-function renderMoodPicker(){
-  if(!moodGrid) return;
+function renderMoodPicker() {
+  if (!moodGrid) return;
 
   const todayStr = localDateStr();
-  const myRec = latestMoods.find(m => m.date === todayStr && m.author === ME);
-  const myMood = myRec ? myRec.mood : '';
+  const myRec = latestMoods.find((m) => m.date === todayStr && m.author === ME);
+  const myMood = myRec ? myRec.mood : "";
 
-  moodGrid.innerHTML = MOOD_OPTIONS.map(opt => `
-    <button class="mood-btn ${opt.key === myMood ? 'active' : ''}" data-mood="${opt.key}">
+  moodGrid.innerHTML = MOOD_OPTIONS.map(
+    (opt) => `
+    <button class="mood-btn ${opt.key === myMood ? "active" : ""}" data-mood="${opt.key}">
       <span class="m-emoji">${opt.emoji}</span>
       <span>${opt.label}</span>
     </button>
-  `).join('');
+  `,
+  ).join("");
 
-  moodGrid.querySelectorAll('.mood-btn').forEach(btn => {
+  moodGrid.querySelectorAll(".mood-btn").forEach((btn) => {
     btn.onclick = async () => {
       const moodKey = btn.dataset.mood;
-      if(!moodKey || !LOGGED_IN) return;
+      if (!moodKey || !LOGGED_IN) return;
 
-      moodErr.style.display = 'none';
+      moodErr.style.display = "none";
       const today = localDateStr();
 
-      try{
-        await sb('moods', {
-          method: 'POST',
-          query: '?on_conflict=date,author',
+      try {
+        await sb("moods", {
+          method: "POST",
+          query: "?on_conflict=date,author",
           body: { date: today, author: ME, mood: moodKey },
-          prefer: 'resolution=merge-duplicates,return=minimal'
+          prefer: "resolution=merge-duplicates,return=minimal",
         });
         await loadMoods();
-      }catch(e){
-        moodErr.style.display = 'block';
-        moodErr.textContent = '保存心情失败：' + e.message;
+      } catch (e) {
+        moodErr.style.display = "block";
+        moodErr.textContent = "保存心情失败：" + e.message;
       }
     };
   });
 }
 
-async function loadMoods(){
-  if(!LOGGED_IN) return;
-  if(moodErr) moodErr.style.display = 'none';
+async function loadMoods() {
+  if (!LOGGED_IN) return;
+  if (moodErr) moodErr.style.display = "none";
 
-  try{
-    const data = await sb('moods', { query: '?select=*&order=date.desc&limit=30' });
+  try {
+    const data = await sb("moods", {
+      query: "?select=*&order=date.desc&limit=30",
+    });
     latestMoods = data || [];
     renderMoodToday();
     renderMoodPicker();
-  }catch(e){
-    if(moodErr){
-      moodErr.style.display = 'block';
-      moodErr.textContent = '加载心情失败：' + e.message;
+  } catch (e) {
+    if (moodErr) {
+      moodErr.style.display = "block";
+      moodErr.textContent = "加载心情失败：" + e.message;
     }
   }
 }
@@ -1335,18 +1355,19 @@ document.querySelectorAll(".tab").forEach((btn) => {
   };
 });
 
-function refreshActiveTab(){
-  if(!LOGGED_IN || document.hidden) return;
-
+function refreshActiveTab() {
+  if (!LOGGED_IN || document.hidden) return;
+  
+  loadPokes();
   loadMoods();
 
-  const active = document.querySelector('.tab.active');
-  if(!active) return;
+  const active = document.querySelector(".tab.active");
+  if (!active) return;
 
   const tab = active.dataset.tab;
-  if(tab === 'board') loadMessages();
-  if(tab === 'wish') loadWishes();
-  if(tab === 'checkin') loadCheckins();
+  if (tab === "board") loadMessages();
+  if (tab === "wish") loadWishes();
+  if (tab === "checkin") loadCheckins();
 }
 
 document.addEventListener("visibilitychange", () => {
@@ -1636,81 +1657,303 @@ function setupScratchCanvas() {
   canvas.onpointerleave = endDraw;
 }
 
-function getPokeCountToday() {
-  const savedDate = localStorage.getItem("couple_poke_date");
-  const savedCount = Number(localStorage.getItem("couple_poke_count") || "0");
-  return savedDate === localDateStr() ? savedCount : 0;
+/* -----------------------------------------------------
+   12.1 戳一戳（双人同步 + 今日次数统计 + 防竞态/防迟缓）
+   ----------------------------------------------------- */
+let latestPokes = [];
+let pokeTodayCounts = { sent: 0, received: 0 };
+let pokeCountDate = localDateStr();
+let pokeReqSeq = 0;
+let pendingPokePosts = 0;
+let pokeSyncTimer = null;
+let lastPokeSyncAt = 0;
+
+function getPokeTarget(){
+  return ME === '我' ? '她' : '我';
 }
 
-function setPokeCountToday(count) {
-  localStorage.setItem("couple_poke_date", localDateStr());
-  localStorage.setItem("couple_poke_count", String(count));
+function getMyPokeMessages(){
+  return ME === '我' ? POKE_MESSAGES_FROM_ME : POKE_MESSAGES_FROM_HER;
 }
 
-function renderPokeInfo() {
-  const info = document.getElementById("pokeInfo");
-  if (!info) return;
-
-  const count = getPokeCountToday();
-  info.textContent =
-    count <= 0
-      ? `今天还没戳过${roleLabel("我")}哦`
-      : `今天已经戳了 ${count} 下 💕`;
+function persistPokeCounts(){
+  const today = localDateStr();
+  localStorage.setItem('couple_poke_date_' + ME, today);
+  localStorage.setItem('couple_poke_count_' + ME, String(pokeTodayCounts.sent || 0));
+  localStorage.setItem('couple_poke_recv_date_' + ME, today);
+  localStorage.setItem('couple_poke_recv_count_' + ME, String(pokeTodayCounts.received || 0));
 }
 
-function spawnPokeParticles() {
-  const container = document.getElementById("pokeParticles");
-  if (!container) return;
+function restorePokeCountsFromCache(){
+  const today = localDateStr();
+  pokeCountDate = today;
 
-  const emojis = ["💗", "💖", "✨", "🌸", "💕", "🫧", "🎀"];
+  const sentDate = localStorage.getItem('couple_poke_date_' + ME);
+  const recvDate = localStorage.getItem('couple_poke_recv_date_' + ME);
 
-  for (let i = 0; i < 6; i++) {
-    const span = document.createElement("span");
-    span.className = "poke-particle";
+  pokeTodayCounts = {
+    sent: sentDate === today
+      ? Number(localStorage.getItem('couple_poke_count_' + ME) || 0)
+      : 0,
+    received: recvDate === today
+      ? Number(localStorage.getItem('couple_poke_recv_count_' + ME) || 0)
+      : 0
+  };
+}
+
+function getPokeCountToday(){
+  return pokeTodayCounts.sent || 0;
+}
+
+function setPokeCountToday(count){
+  pokeTodayCounts.sent = Number(count) || 0;
+  persistPokeCounts();
+}
+
+function getLocalTodayRangeIso(){
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+  return { startIso: start.toISOString(), endIso: end.toISOString() };
+}
+
+function resetPokeState(){
+  latestPokes = [];
+  pokeReqSeq++;
+  pendingPokePosts = 0;
+  lastPokeSyncAt = 0;
+
+  clearTimeout(pokeSyncTimer);
+  pokeSyncTimer = null;
+
+  const bubble = document.getElementById('pokeBubble');
+  if(bubble) bubble.classList.remove('show');
+
+  restorePokeCountsFromCache();
+  renderPokeInfo();
+}
+
+function computeTodayPokeCounts(list){
+  const today = localDateStr();
+  if(pokeCountDate !== today){
+    pokeCountDate = today;
+    pokeTodayCounts = { sent: 0, received: 0 };
+  }
+
+  const target = getPokeTarget();
+  let sent = 0;
+  let received = 0;
+
+  (list || []).forEach(p => {
+    if(!p) return;
+    if(p.from_author === ME && p.to_author === target) sent++;
+    if(p.from_author === target && p.to_author === ME) received++;
+  });
+
+  // 用 max 防止慢响应把本地乐观次数顶下去
+  pokeTodayCounts = {
+    sent: Math.max(pokeTodayCounts.sent || 0, sent),
+    received: Math.max(pokeTodayCounts.received || 0, received)
+  };
+
+  persistPokeCounts();
+}
+
+function renderPokeInfo(){
+  const info = document.getElementById('pokeInfo');
+  const btn = document.getElementById('pokeBtn');
+  if(!info || !btn) return;
+
+  const target = roleLabel(getPokeTarget());
+  const { sent, received } = pokeTodayCounts;
+
+  btn.textContent = `戳${target}`;
+
+  if(sent === 0 && received === 0){
+    info.textContent = `今天还没戳过${target}哦`;
+    return;
+  }
+
+  const parts = [];
+  if(received > 0) parts.push(`${target}今天戳了你 ${received} 下`);
+  if(sent > 0) parts.push(`你戳了${target} ${sent} 下`);
+
+  info.textContent = parts.join(' · ');
+}
+
+function spawnPokeParticles(){
+  const container = document.getElementById('pokeParticles');
+  if(!container) return;
+
+  const emojis = ['💗', '💖', '✨', '🌸', '💕', '🫧', '🎀'];
+
+  for(let i = 0; i < 6; i++){
+    const span = document.createElement('span');
+    span.className = 'poke-particle';
     span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-    span.style.setProperty(
-      "--dx",
-      (Math.random() * 120 - 60).toFixed(0) + "px",
-    );
-    span.style.setProperty(
-      "--rot",
-      (Math.random() * 60 - 30).toFixed(0) + "deg",
-    );
+    span.style.setProperty('--dx', (Math.random() * 120 - 60).toFixed(0) + 'px');
+    span.style.setProperty('--rot', (Math.random() * 60 - 30).toFixed(0) + 'deg');
     span.style.left = `calc(50% + ${(Math.random() * 40 - 20).toFixed(0)}px)`;
-    span.style.animationDelay = i * 35 + "ms";
+    span.style.animationDelay = (i * 35) + 'ms';
     container.appendChild(span);
     setTimeout(() => span.remove(), 1100);
   }
 }
 
-function bindPokeButton() {
-  const btn = document.getElementById("pokeBtn");
-  const bubble = document.getElementById("pokeBubble");
-  if (!btn || !bubble) return;
+function showPokeBubble(text){
+  const bubble = document.getElementById('pokeBubble');
+  if(!bubble) return;
 
-  btn.onclick = () => {
-    setPokeCountToday(getPokeCountToday() + 1);
+  bubble.textContent = text;
+  bubble.classList.add('show');
+
+  clearTimeout(showPokeBubble._timer);
+  showPokeBubble._timer = setTimeout(() => {
+    bubble.classList.remove('show');
+  }, 2200);
+}
+
+function schedulePokeSync(delay = 700){
+  clearTimeout(pokeSyncTimer);
+  pokeSyncTimer = setTimeout(() => {
+    loadPokes({ force: true });
+  }, delay);
+}
+
+async function sendPoke(){
+  if(!LOGGED_IN) return;
+
+  const to = getPokeTarget();
+  const roleAtClick = ME;
+  const msgs = getMyPokeMessages();
+  const message = msgs[Math.floor(Math.random() * msgs.length)];
+
+  if(pokeCountDate !== localDateStr()){
+    pokeCountDate = localDateStr();
+    pokeTodayCounts = { sent: 0, received: 0 };
+  }
+
+  // 本地立刻 +1，不等网络
+  pokeTodayCounts.sent += 1;
+  pendingPokePosts += 1;
+  persistPokeCounts();
+  renderPokeInfo();
+
+  showPokeBubble(message);
+  spawnPokeParticles();
+
+  if(navigator.vibrate){
+    try{ navigator.vibrate(30); }catch(e){}
+  }
+
+  try{
+    await sb('pokes', {
+      method: 'POST',
+      body: {
+        from_author: roleAtClick,
+        to_author: to,
+        message
+      },
+      prefer: 'return=minimal'
+    });
+
+    if(roleAtClick === ME && LOGGED_IN){
+      pendingPokePosts = Math.max(0, pendingPokePosts - 1);
+      schedulePokeSync();
+    }
+  }catch(e){
+    if(roleAtClick === ME && LOGGED_IN){
+      pendingPokePosts = Math.max(0, pendingPokePosts - 1);
+      pokeTodayCounts.sent = Math.max(0, pokeTodayCounts.sent - 1);
+      persistPokeCounts();
+      renderPokeInfo();
+      showPokeBubble('网络不太好，戳一戳没送达 😢');
+    }
+    console.warn('发送戳一戳失败:', e);
+  }
+}
+
+function bindPokeButton(){
+  const btn = document.getElementById('pokeBtn');
+  if(!btn) return;
+  btn.onclick = sendPoke;
+}
+
+function triggerIncomingPoke(poke){
+  if(!poke) return;
+
+  const fromLabel = roleLabel(poke.from_author);
+  const text = poke.message || `${fromLabel}戳了戳你 💕`;
+
+  showPokeBubble(`${fromLabel} 戳了你：${text}`);
+  spawnPokeParticles();
+
+  if(navigator.vibrate){
+    try{ navigator.vibrate([25, 40, 25]); }catch(e){}
+  }
+
+  const statusBody = document.getElementById('todayStatusBody');
+  if(statusBody){
+    statusBody.style.transition = 'box-shadow .3s ease';
+    statusBody.style.boxShadow = '0 0 0 3px rgba(255,107,157,.45)';
+    setTimeout(() => { statusBody.style.boxShadow = ''; }, 900);
+  }
+}
+
+async function loadPokes({ force = false } = {}){
+  if(!LOGGED_IN) return;
+
+  const now = Date.now();
+  if(!force && now - lastPokeSyncAt < 1200) return;
+  lastPokeSyncAt = now;
+
+  const seq = ++pokeReqSeq;
+  const myRole = ME;
+
+  try{
+    const { startIso, endIso } = getLocalTodayRangeIso();
+    const query =
+      `?select=*` +
+      `&created_at=gte.${encodeURIComponent(startIso)}` +
+      `&created_at=lt.${encodeURIComponent(endIso)}` +
+      `&order=id.desc`;
+
+    const data = await sb('pokes', { query });
+
+    if(seq !== pokeReqSeq || myRole !== ME || !LOGGED_IN) return;
+
+    latestPokes = data || [];
+    computeTodayPokeCounts(latestPokes);
     renderPokeInfo();
 
-    bubble.textContent =
-      POKE_MESSAGES[Math.floor(Math.random() * POKE_MESSAGES.length)];
-    bubble.classList.add("show");
+    const toMe = latestPokes.filter(p => p.to_author === ME);
+    if(!toMe.length) return;
 
-    clearTimeout(bindPokeButton._timer);
-    bindPokeButton._timer = setTimeout(
-      () => bubble.classList.remove("show"),
-      2000,
-    );
+    const key = 'couple_last_poke_id_' + ME;
+    const savedRaw = localStorage.getItem(key);
+    const latestId = Number(toMe[0].id);
 
-    spawnPokeParticles();
-
-    if (navigator.vibrate) {
-      try {
-        navigator.vibrate(30);
-      } catch (e) {}
+    if(savedRaw === null){
+      localStorage.setItem(key, String(latestId));
+      return;
     }
-  };
+
+    const lastId = Number(savedRaw);
+    const incoming = toMe
+      .filter(p => Number(p.id) > lastId)
+      .sort((a, b) => Number(a.id) - Number(b.id));
+
+    if(incoming.length){
+      localStorage.setItem(key, String(latestId));
+      triggerIncomingPoke(incoming[incoming.length - 1]);
+    }
+  }catch(e){
+    if(seq === pokeReqSeq && myRole === ME && LOGGED_IN){
+      renderPokeInfo();
+    }
+  }
 }
+
 
 function openScratchModal() {
   const modal = document.getElementById("scratchModal");
@@ -1728,26 +1971,29 @@ function closeScratchModal() {
   if (modal) modal.style.display = "none";
 }
 
-function initFunCard() {
-  if (funCardInited) return;
-  funCardInited = true;
+function initFunCard(){
+  if(!funCardInited){
+    funCardInited = true;
 
-  renderPokeInfo();
-  bindPokeButton();
-  updateBlindBoxState();
+    bindPokeButton();
 
-  const openBtn = document.getElementById("openScratchBtn");
-  const closeBtn = document.getElementById("closeScratchBtn");
-  const modal = document.getElementById("scratchModal");
+    const openBtn = document.getElementById('openScratchBtn');
+    const closeBtn = document.getElementById('closeScratchBtn');
+    const modal = document.getElementById('scratchModal');
 
-  if (openBtn) openBtn.onclick = openScratchModal;
-  if (closeBtn) closeBtn.onclick = closeScratchModal;
+    if(openBtn) openBtn.onclick = openScratchModal;
+    if(closeBtn) closeBtn.onclick = closeScratchModal;
 
-  if (modal) {
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) closeScratchModal();
-    });
+    if(modal){
+      modal.addEventListener('click', e => {
+        if(e.target === modal) closeScratchModal();
+      });
+    }
   }
+
+  // 每次进入页面/切换身份都要重新刷新
+  renderPokeInfo();
+  updateBlindBoxState();
 }
 
 /* -----------------------------------------------------
@@ -2015,14 +2261,17 @@ if (LOGGED_IN) {
   showGate();
 }
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', {
-      updateViaCache: 'none'
-    }).then(reg => {
-      reg.update().catch(() => {});
-    }).catch(err => {
-      console.warn('Service Worker 注册失败:', err);
-    });
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("./sw.js", {
+        updateViaCache: "none",
+      })
+      .then((reg) => {
+        reg.update().catch(() => {});
+      })
+      .catch((err) => {
+        console.warn("Service Worker 注册失败:", err);
+      });
   });
 }
