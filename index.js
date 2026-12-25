@@ -193,6 +193,54 @@ if (rawDays >= 0) {
   listEl.innerHTML = rowsHtml.join("") || '<div class="empty">暂无里程碑</div>';
 })();
 
+/* 主舞台：点击大数字冒爱心 */
+(function bindHeroDaysPop(){
+  const daysEl = document.getElementById('days');
+  const heroCard = document.getElementById('heroCard');
+  if(!daysEl || !heroCard) return;
+
+  daysEl.addEventListener('click', () => {
+    const emojis = ['💗', '💖', '✨', '💕', '🌸'];
+    for(let i = 0; i < 5; i++){
+      const span = document.createElement('span');
+      span.className = 'hero-pop';
+      span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      span.style.setProperty('--dx', (Math.random() * 70 - 35).toFixed(0) + 'px');
+      span.style.left = `calc(50% + ${(Math.random() * 44 - 22).toFixed(0)}px)`;
+      span.style.animationDelay = (i * 40) + 'ms';
+      heroCard.appendChild(span);
+      setTimeout(() => span.remove(), 950);
+    }
+    if(navigator.vibrate){
+      try{ navigator.vibrate(20); }catch(e){}
+    }
+  });
+})();
+
+/* 主舞台：下一个在一起里程碑细进度 */
+(function renderHeroNextMilestone(){
+  const box = document.getElementById('heroNext');
+  const label = document.getElementById('heroNextLabel');
+  const right = document.getElementById('heroNextRight');
+  const fill = document.getElementById('heroNextFill');
+  if(!box || !label || !right || !fill) return;
+  if(rawDays < 0) return;
+
+  const ms = nextMilestoneInfo(togetherDays, TOGETHER_MILESTONES);
+  if(!ms) return;
+
+  box.style.display = 'block';
+  if(ms.hitToday){
+    label.textContent = `💞 今天达成「在一起第 ${ms.next} 天」`;
+    right.textContent = '就是今天 🎉';
+    fill.style.width = '100%';
+  }else{
+    label.textContent = `💞 下一个里程碑：第 ${ms.next} 天`;
+    right.textContent = `还差 ${ms.remain} 天`;
+    fill.style.width = `${ms.progress}%`;
+  }
+})();
+
 /* 重要日子：票根卡 */
 function resolveEvent(ev) {
   let target, sub;

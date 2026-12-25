@@ -111,15 +111,54 @@
         style="display: none"
       ></div>
 
-      <!-- 主舞台 -->
-      <div class="card hero">
+      <div class="card hero" id="heroCard">
+        <!-- 手账角贴 -->
+        <span class="hero-tape hero-tape-left"></span>
+        <span class="hero-tape hero-tape-right"></span>
+        <span class="hero-sparkle hero-sparkle-1">✦</span>
+        <span class="hero-sparkle hero-sparkle-2">✧</span>
+
+        <!-- 漂浮爱心 / 星光 -->
+        <div class="hero-floaters" aria-hidden="true">
+          <span>💗</span>
+          <span>✨</span>
+          <span>🌸</span>
+          <span>💕</span>
+          <span>🫧</span>
+          <span>⭐</span>
+        </div>
+
+        <!-- 双人小徽章 -->
+        <div class="hero-couple">
+          <span class="hero-avatar me">姐</span>
+          <span class="hero-heart">💗</span>
+          <span class="hero-avatar her">乖</span>
+        </div>
+
         <div class="label" id="heroLabel">我们已经在一起</div>
-        <div class="num" id="days">–</div>
+
+        <div class="hero-num-wrap">
+          <div class="hero-glow"></div>
+          <div class="num" id="days" title="戳一下">–</div>
+        </div>
+
         <div class="unit">天</div>
         <div class="since" id="since"></div>
         <div class="meet" id="meet"></div>
+
         <div class="hero-status" id="todayStatusBody">
           <div class="today-line"><span class="today-text">加载中…</span></div>
+        </div>
+
+        <!-- 底部下一个里程碑细进度 -->
+        <div class="hero-next" id="heroNext" style="display: none">
+          <div class="hero-next-top">
+            <span id="heroNextLabel"></span>
+            <span id="heroNextRight"></span>
+          </div>
+          <div class="hero-next-bar">
+            <div class="hero-next-fill" id="heroNextFill"></div>
+          </div>
         </div>
       </div>
 

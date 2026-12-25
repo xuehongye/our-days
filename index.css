@@ -1398,3 +1398,224 @@ details.backup-card[open] summary::before{
   text-align:center;
   line-height:1.4;
 }
+
+/* ================= 主舞台装饰 ================= */
+.hero{
+  position: relative;
+  overflow: hidden;
+}
+
+/* 柔和背景光斑 */
+.hero::before{
+  content: '';
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  left: -70px;
+  top: -90px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,138,179,.22), transparent 70%);
+  pointer-events: none;
+}
+.hero::after{
+  content: '';
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  right: -70px;
+  bottom: -80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(160,107,255,.18), transparent 70%);
+  pointer-events: none;
+}
+
+/* 手账胶带角贴 */
+.hero-tape{
+  position: absolute;
+  width: 54px;
+  height: 16px;
+  background: rgba(255, 160, 190, .45);
+  border-left: 1px dashed rgba(255,255,255,.7);
+  border-right: 1px dashed rgba(255,255,255,.7);
+  z-index: 2;
+  pointer-events: none;
+}
+.hero-tape-left{
+  left: -12px;
+  top: 14px;
+  transform: rotate(-28deg);
+}
+.hero-tape-right{
+  right: -12px;
+  bottom: 16px;
+  transform: rotate(-28deg);
+  background: rgba(180, 150, 255, .42);
+}
+
+/* 角落小星光 */
+.hero-sparkle{
+  position: absolute;
+  color: #ff9bbd;
+  font-size: 16px;
+  opacity: .85;
+  animation: twinkle 2.8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+.hero-sparkle-1{ right: 22px; top: 20px; }
+.hero-sparkle-2{
+  left: 24px; bottom: 22px;
+  color: #b88aff;
+  animation-delay: 1.2s;
+}
+@keyframes twinkle{
+  0%,100%{ opacity:.35; transform:scale(.9) rotate(0deg); }
+  50%{ opacity:1; transform:scale(1.15) rotate(18deg); }
+}
+
+/* 漂浮爱心 / 星光 */
+.hero-floaters{
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.hero-floaters span{
+  position: absolute;
+  font-size: 13px;
+  opacity: 0;
+  animation: heroFloatUp 7s linear infinite;
+}
+.hero-floaters span:nth-child(1){ left: 10%; bottom: 8%; animation-delay: 0s; }
+.hero-floaters span:nth-child(2){ left: 26%; bottom: 4%; animation-delay: 1.2s; }
+.hero-floaters span:nth-child(3){ left: 70%; bottom: 6%; animation-delay: 2.4s; }
+.hero-floaters span:nth-child(4){ left: 84%; bottom: 10%; animation-delay: 3.6s; }
+.hero-floaters span:nth-child(5){ left: 44%; bottom: 2%; animation-delay: 4.8s; }
+.hero-floaters span:nth-child(6){ left: 58%; bottom: 8%; animation-delay: 5.8s; }
+
+@keyframes heroFloatUp{
+  0%{ opacity: 0; transform: translateY(10px) scale(.8); }
+  15%{ opacity: .75; }
+  80%{ opacity: .55; }
+  100%{ opacity: 0; transform: translateY(-120px) scale(1.15) rotate(12deg); }
+}
+
+/* 双人小徽章 */
+.hero-couple{
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.72);
+  border: 1px solid rgba(255,255,255,.95);
+  box-shadow: 0 6px 16px rgba(170,130,180,.14);
+}
+.hero-avatar{
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+}
+.hero-avatar.me{ background: linear-gradient(135deg,#ff8ab3,#ff6b9d); }
+.hero-avatar.her{ background: linear-gradient(135deg,#b88aff,#a06bff); }
+.hero-heart{
+  font-size: 13px;
+  animation: heartBeat 1.6s ease-in-out infinite;
+}
+@keyframes heartBeat{
+  0%,100%{ transform: scale(1); }
+  50%{ transform: scale(1.25); }
+}
+
+/* 大数字包裹 + 光晕 */
+.hero-num-wrap{
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.hero-glow{
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,138,179,.34), rgba(160,107,255,.14) 55%, transparent 72%);
+  filter: blur(8px);
+  animation: glowBreath 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes glowBreath{
+  0%,100%{ transform: scale(.92); opacity:.65; }
+  50%{ transform: scale(1.08); opacity:1; }
+}
+.hero .num{
+  position: relative;
+  z-index: 2;
+  cursor: pointer;
+  transition: transform .16s ease;
+}
+.hero .num:active{
+  transform: scale(.94);
+}
+
+/* 点大数字冒爱心 */
+.hero-pop{
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  font-size: 15px;
+  pointer-events: none;
+  z-index: 5;
+  animation: heroPop .8s ease-out forwards;
+}
+@keyframes heroPop{
+  0%{ opacity:1; transform: translate(-50%, 0) scale(.7); }
+  100%{ opacity:0; transform: translate(calc(-50% + var(--dx)), -56px) scale(1.25); }
+}
+
+/* 主舞台底部细进度 */
+.hero-next{
+  position: relative;
+  z-index: 2;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(180,150,190,.28);
+  text-align: left;
+}
+.hero-next-top{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #7a5c86;
+}
+.hero-next-top span:last-child{
+  color: #e0568a;
+  white-space: nowrap;
+}
+.hero-next-bar{
+  margin-top: 7px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(180,150,190,.2);
+  overflow: hidden;
+}
+.hero-next-fill{
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff8ab3, #a06bff);
+  transition: width .4s ease;
+}
