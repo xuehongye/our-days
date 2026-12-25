@@ -1,230 +1,344 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffe6ef">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="我们在一起">
-<meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./index.css">
-<title>我们在一起</title>
-</head>
-<body>
-
-<!-- 登录门禁 -->
-<div class="login-gate" id="loginGate">
-  <div class="card login-card">
-    <div class="title" style="text-align:center;font-size:18px;margin-bottom:6px">💕 专属入口</div>
-    <div class="hint" style="text-align:center;margin-bottom:14px">选择你是谁，再输入对应口令</div>
-    <div class="row" style="margin-bottom:10px">
-      <button class="btn btn-ghost login-role active" data-role="我" id="loginMe" style="flex:1">姐姐</button>
-      <button class="btn btn-ghost login-role" data-role="她" id="loginHer" style="flex:1">乖乖</button>
-    </div>
-    <input id="loginPass" type="password" placeholder="输入姐姐的口令" autocomplete="off">
-    <button class="btn" id="loginSubmit" style="width:100%;margin-top:10px">进入</button>
-    <div class="hint" style="margin-top:10px;text-align:center">验证通过后，这台设备会自动记住你</div>
-    <div class="err" id="loginErr" style="display:none;margin-top:10px"></div>
-  </div>
-</div>
-
-<!-- 主页面 -->
-<div class="wrap" id="appWrap" style="display:none">
-  <div class="topbar">
-    <button class="music-trigger" id="musicTrigger" title="背景音乐">🎵 音乐</button>
-    <span class="who-badge" id="whoBadge">当前：姐姐</span>
-    <button class="who-btn" id="logoutBtn">退出</button>
-
-    <div class="music-panel" id="musicPanel">
-      <div class="music-panel-head">
-        <span class="music-title">🎵 世界正中 - 陈粒</span>
-        <button class="music-close" id="musicClose" title="收起">✕</button>
-      </div>
-      <div class="music-controls">
-        <button class="mini-btn" id="musicPlayBtn">播放</button>
-        <button class="mini-btn" id="musicPauseBtn">暂停</button>
-      </div>
-      <div class="music-volume-wrap">
-        <span>音量</span>
-        <input type="range" id="musicVolume" min="0" max="1" step="0.01" value="0.5">
-      </div>
-      <audio id="bgMusic" loop preload="none">
-        <source src="https://raw.githubusercontent.com/lzvx-coder/EchoesOfWMQ-Melody/main/%E4%B8%96%E7%95%8C%E6%AD%A3%E4%B8%AD.mp3" type="audio/mpeg">
-      </audio>
-    </div>
-  </div>
-
-  <div class="celebrate-banner" id="celebrateBanner" style="display:none"></div>
-
-  <!-- 主舞台 -->
-  <div class="card hero">
-    <div class="label" id="heroLabel">我们已经在一起</div>
-    <div class="num" id="days">–</div>
-    <div class="unit">天</div>
-    <div class="since" id="since"></div>
-    <div class="meet" id="meet"></div>
-    <div class="hero-status" id="todayStatusBody">
-      <div class="today-line"><span class="today-text">加载中…</span></div>
-    </div>
-  </div>
-
-  <!-- Bento 双格：情话 + 戳一戳 -->
-  <div class="bento-grid">
-    <div class="card mini-card quote-card">
-      <div class="mini-title">💌 今日情话</div>
-      <div class="quote-text" id="quoteText"></div>
-      <button class="quote-btn" id="quoteBtn">换一句</button>
-    </div>
-
-    <div class="card mini-card poke-card">
-      <div class="mini-title">👉 戳一戳</div>
-      <div class="poke-info" id="pokeInfo">今天还没戳过姐姐哦</div>
-      <button class="btn poke-btn" id="pokeBtn">戳姐姐</button>
-      <div class="poke-bubble" id="pokeBubble"></div>
-      <div class="poke-particles" id="pokeParticles"></div>
-    </div>
-  </div>
-
-  <!-- 今日盲盒票根 -->
-  <div class="card blindbox-card" id="blindBoxCard">
-    <div class="blindbox-left">
-      <div class="blindbox-title">🎁 今日恋爱盲盒</div>
-      <div class="blindbox-sub" id="blindBoxSub">点击刮开今日小惊喜</div>
-    </div>
-    <button class="btn" id="openScratchBtn">去刮开</button>
-  </div>
-
-  <!-- 横向滑动：重要日子 -->
-  <div class="card section-card">
-    <div class="section-head">
-      <div class="title" style="margin-bottom:0">🎉 重要的日子</div>
-      <span class="hint">滑动 / 点两侧切换</span>
-    </div>
-    <div id="list" class="stack-track"></div>
-  </div>
-
-  <!-- 横向滑动：里程碑 -->
-  <div class="card section-card">
-    <div class="section-head">
-      <div class="title" style="margin-bottom:0">✨ 里程碑进度</div>
-      <span class="hint">滑动 / 点两侧切换</span>
-    </div>
-    <div id="milestoneList" class="stack-track"></div>
-  </div>
-
-  <!-- 主互动区 -->
-  <div class="tabs">
-    <button class="tab active" data-tab="board">留言板</button>
-    <button class="tab" data-tab="wish">心愿清单</button>
-    <button class="tab" data-tab="checkin">双人打卡</button>
-  </div>
-
-  <div class="card panel active" id="panel-board">
-    <div class="row">
-      <textarea id="msgInput" placeholder="写点什么…"></textarea>
-    </div>
-    <button class="btn" id="msgSend">发送留言</button>
-    <div id="msgList"></div>
-    <div class="err" id="msgErr" style="display:none"></div>
-  </div>
-
-  <div class="card panel" id="panel-wish">
-    <div class="wish-progress-wrap">
-      <div class="wish-progress-top">
-        <span>一起完成的心愿</span>
-        <span id="wishProgressText">0 / 0</span>
-      </div>
-      <div class="wish-bar"><div class="wish-fill" id="wishProgressBar" style="width:0%"></div></div>
-    </div>
-    <div class="row">
-      <input id="wishInput" placeholder="想一起做的事…">
-      <button class="btn" id="wishAdd">添加</button>
-    </div>
-    <div id="wishList"></div>
-    <div class="err" id="wishErr" style="display:none"></div>
-  </div>
-
-  <div class="card panel" id="panel-checkin">
-    <div class="stats-grid">
-      <div class="stat-box">
-        <div class="num" id="statStreak">0</div>
-        <div class="lbl">连续双人打卡</div>
-      </div>
-      <div class="stat-box">
-        <div class="num" id="statMonth">0</div>
-        <div class="lbl">本月双人天数</div>
-      </div>
-      <div class="stat-box">
-        <div class="num" id="statTotal">0</div>
-        <div class="lbl">累计双人天数</div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#ffe6ef" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="我们在一起" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <script>
+      (function () {
+        var hourStamp = Math.floor(Date.now() / 3600000);
+        var rnd = Math.random().toString(36).slice(2, 6);
+        var link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = "./index.css?v=" + hourStamp + "-" + rnd;
+        document.head.appendChild(link);
+      })();
+    </script>
+    <title>我们在一起</title>
+  </head>
+  <body>
+    <!-- 登录门禁 -->
+    <div class="login-gate" id="loginGate">
+      <div class="card login-card">
+        <div
+          class="title"
+          style="text-align: center; font-size: 18px; margin-bottom: 6px"
+        >
+          💕 专属入口
+        </div>
+        <div class="hint" style="text-align: center; margin-bottom: 14px">
+          选择你是谁，再输入对应口令
+        </div>
+        <div class="row" style="margin-bottom: 10px">
+          <button
+            class="btn btn-ghost login-role active"
+            data-role="我"
+            id="loginMe"
+            style="flex: 1"
+          >
+            姐姐
+          </button>
+          <button
+            class="btn btn-ghost login-role"
+            data-role="她"
+            id="loginHer"
+            style="flex: 1"
+          >
+            乖乖
+          </button>
+        </div>
+        <input
+          id="loginPass"
+          type="password"
+          placeholder="输入姐姐的口令"
+          autocomplete="off"
+        />
+        <button
+          class="btn"
+          id="loginSubmit"
+          style="width: 100%; margin-top: 10px"
+        >
+          进入
+        </button>
+        <div class="hint" style="margin-top: 10px; text-align: center">
+          验证通过后，这台设备会自动记住你
+        </div>
+        <div
+          class="err"
+          id="loginErr"
+          style="display: none; margin-top: 10px"
+        ></div>
       </div>
     </div>
 
-    <div class="title" id="todayTitle" style="margin-bottom:0">今天</div>
-    <div class="check-grid" id="checkGrid"></div>
-    <div class="row">
-      <input id="checkNote" placeholder="今天想说的话（可选）">
-      <button class="btn" id="checkBtn">打卡</button>
-    </div>
-    <div class="hint" id="checkHint">双方都打卡算完整一天，连续天数会自动累计。</div>
-    <div class="err" id="checkErr" style="display:none"></div>
+    <!-- 主页面 -->
+    <div class="wrap" id="appWrap" style="display: none">
+      <div class="topbar">
+        <button class="music-trigger" id="musicTrigger" title="背景音乐">
+          🎵 音乐
+        </button>
+        <span class="who-badge" id="whoBadge">当前：姐姐</span>
+        <button class="who-btn" id="logoutBtn">退出</button>
 
-    <div style="border-top:1px dashed rgba(180,150,190,.3);margin-top:2px;padding-top:12px">
-      <div class="cal-head">
-        <button class="cal-nav" id="calPrev">‹</button>
-        <div class="cal-title" id="calTitle"></div>
-        <button class="cal-nav" id="calNext">›</button>
+        <div class="music-panel" id="musicPanel">
+          <div class="music-panel-head">
+            <span class="music-title">🎵 世界正中 - 陈粒</span>
+            <button class="music-close" id="musicClose" title="收起">✕</button>
+          </div>
+          <div class="music-controls">
+            <button class="mini-btn" id="musicPlayBtn">播放</button>
+            <button class="mini-btn" id="musicPauseBtn">暂停</button>
+          </div>
+          <div class="music-volume-wrap">
+            <span>音量</span>
+            <input
+              type="range"
+              id="musicVolume"
+              min="0"
+              max="1"
+              step="0.01"
+              value="0.5"
+            />
+          </div>
+          <audio id="bgMusic" loop preload="none">
+            <source
+              src="https://raw.githubusercontent.com/lzvx-coder/EchoesOfWMQ-Melody/main/%E4%B8%96%E7%95%8C%E6%AD%A3%E4%B8%AD.mp3"
+              type="audio/mpeg"
+            />
+          </audio>
+        </div>
       </div>
-      <div class="cal-week">
-        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+
+      <div
+        class="celebrate-banner"
+        id="celebrateBanner"
+        style="display: none"
+      ></div>
+
+      <!-- 主舞台 -->
+      <div class="card hero">
+        <div class="label" id="heroLabel">我们已经在一起</div>
+        <div class="num" id="days">–</div>
+        <div class="unit">天</div>
+        <div class="since" id="since"></div>
+        <div class="meet" id="meet"></div>
+        <div class="hero-status" id="todayStatusBody">
+          <div class="today-line"><span class="today-text">加载中…</span></div>
+        </div>
       </div>
-      <div class="cal-grid" id="calGrid"></div>
-      <div class="day-detail" id="dayDetail"></div>
-    </div>
-  </div>
 
-  <!-- 备份折叠区 -->
-  <details class="card backup-card">
-    <summary class="title" style="cursor:pointer;margin-bottom:0">💾 备份与导出</summary>
-    <div class="hint" style="margin-top:10px">把留言、心愿、打卡记录导出保存，防止数据丢失。</div>
-    <div class="row">
-      <button class="btn" id="exportJsonBtn" style="flex:1">下载 JSON 备份</button>
-      <button class="btn btn-ghost" id="exportTxtBtn" style="flex:1">下载 TXT 记录</button>
-    </div>
-    <div class="row">
-      <button class="btn btn-ghost" id="copyBackupBtn" style="flex:1">复制可读记录</button>
-    </div>
-    <div class="backup-msg" id="backupMsg" style="display:none"></div>
-    <div class="err" id="backupErr" style="display:none;margin-top:8px"></div>
-    <textarea id="backupPreview" style="display:none;margin-top:8px;min-height:110px;font-size:12px" readonly></textarea>
-  </details>
+      <!-- Bento 双格：情话 + 戳一戳 -->
+      <div class="bento-grid">
+        <div class="card mini-card quote-card">
+          <div class="mini-title">💌 今日情话</div>
+          <div class="quote-text" id="quoteText"></div>
+          <button class="quote-btn" id="quoteBtn">换一句</button>
+        </div>
 
-  <footer>Made with 💕</footer>
-</div>
-
-<!-- 盲盒刮刮乐弹窗 -->
-<div class="modal-mask" id="scratchModal" style="display:none">
-  <div class="modal-card">
-    <div class="modal-head">
-      <span class="music-title">🎁 今日恋爱刮刮乐</span>
-      <button class="music-close" id="closeScratchBtn">✕</button>
-    </div>
-    <div class="scratch-wrap" id="scratchWrap">
-      <div class="scratch-reward" id="scratchReward">
-        <div class="sr-label">今日恋爱刮刮乐</div>
-        <div class="sr-text" id="scratchRewardText">今天的小惊喜</div>
-        <div class="sr-sub" id="scratchRewardSub">每天可刮一次</div>
+        <div class="card mini-card poke-card">
+          <div class="mini-title">👉 戳一戳</div>
+          <div class="poke-info" id="pokeInfo">今天还没戳过姐姐哦</div>
+          <button class="btn poke-btn" id="pokeBtn">戳姐姐</button>
+          <div class="poke-bubble" id="pokeBubble"></div>
+          <div class="poke-particles" id="pokeParticles"></div>
+        </div>
       </div>
-      <canvas id="scratchCanvas"></canvas>
-    </div>
-    <div class="hint" style="text-align:center;margin-top:8px">每天可刮一次，截图找姐姐兑现</div>
-  </div>
-</div>
 
-<script src="./index.js"></script>
-</body>
+      <!-- 今日盲盒票根 -->
+      <div class="card blindbox-card" id="blindBoxCard">
+        <div class="blindbox-left">
+          <div class="blindbox-title">🎁 今日恋爱盲盒</div>
+          <div class="blindbox-sub" id="blindBoxSub">点击刮开今日小惊喜</div>
+        </div>
+        <button class="btn" id="openScratchBtn">去刮开</button>
+      </div>
+
+      <!-- 横向滑动：重要日子 -->
+      <div class="card section-card">
+        <div class="section-head">
+          <div class="title" style="margin-bottom: 0">🎉 重要的日子</div>
+          <span class="hint">滑动 / 点两侧切换</span>
+        </div>
+        <div id="list" class="stack-track"></div>
+      </div>
+
+      <!-- 横向滑动：里程碑 -->
+      <div class="card section-card">
+        <div class="section-head">
+          <div class="title" style="margin-bottom: 0">✨ 里程碑进度</div>
+          <span class="hint">滑动 / 点两侧切换</span>
+        </div>
+        <div id="milestoneList" class="stack-track"></div>
+      </div>
+
+      <!-- 主互动区 -->
+      <div class="tabs">
+        <button class="tab active" data-tab="board">留言板</button>
+        <button class="tab" data-tab="wish">心愿清单</button>
+        <button class="tab" data-tab="checkin">双人打卡</button>
+      </div>
+
+      <div class="card panel active" id="panel-board">
+        <div class="row">
+          <textarea id="msgInput" placeholder="写点什么…"></textarea>
+        </div>
+        <button class="btn" id="msgSend">发送留言</button>
+        <div id="msgList"></div>
+        <div class="err" id="msgErr" style="display: none"></div>
+      </div>
+
+      <div class="card panel" id="panel-wish">
+        <div class="wish-progress-wrap">
+          <div class="wish-progress-top">
+            <span>一起完成的心愿</span>
+            <span id="wishProgressText">0 / 0</span>
+          </div>
+          <div class="wish-bar">
+            <div class="wish-fill" id="wishProgressBar" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="row">
+          <input id="wishInput" placeholder="想一起做的事…" />
+          <button class="btn" id="wishAdd">添加</button>
+        </div>
+        <div id="wishList"></div>
+        <div class="err" id="wishErr" style="display: none"></div>
+      </div>
+
+      <div class="card panel" id="panel-checkin">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="num" id="statStreak">0</div>
+            <div class="lbl">连续双人打卡</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" id="statMonth">0</div>
+            <div class="lbl">本月双人天数</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" id="statTotal">0</div>
+            <div class="lbl">累计双人天数</div>
+          </div>
+        </div>
+
+        <div class="title" id="todayTitle" style="margin-bottom: 0">今天</div>
+        <div class="check-grid" id="checkGrid"></div>
+        <div class="row">
+          <input id="checkNote" placeholder="今天想说的话（可选）" />
+          <button class="btn" id="checkBtn">打卡</button>
+        </div>
+        <div class="hint" id="checkHint">
+          双方都打卡算完整一天，连续天数会自动累计。
+        </div>
+        <div class="err" id="checkErr" style="display: none"></div>
+
+        <div
+          style="
+            border-top: 1px dashed rgba(180, 150, 190, 0.3);
+            margin-top: 2px;
+            padding-top: 12px;
+          "
+        >
+          <div class="cal-head">
+            <button class="cal-nav" id="calPrev">‹</button>
+            <div class="cal-title" id="calTitle"></div>
+            <button class="cal-nav" id="calNext">›</button>
+          </div>
+          <div class="cal-week">
+            <div>日</div>
+            <div>一</div>
+            <div>二</div>
+            <div>三</div>
+            <div>四</div>
+            <div>五</div>
+            <div>六</div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="day-detail" id="dayDetail"></div>
+        </div>
+      </div>
+
+      <!-- 备份折叠区 -->
+      <details class="card backup-card">
+        <summary class="title" style="cursor: pointer; margin-bottom: 0">
+          💾 备份与导出
+        </summary>
+        <div class="hint" style="margin-top: 10px">
+          把留言、心愿、打卡记录导出保存，防止数据丢失。
+        </div>
+        <div class="row">
+          <button class="btn" id="exportJsonBtn" style="flex: 1">
+            下载 JSON 备份
+          </button>
+          <button class="btn btn-ghost" id="exportTxtBtn" style="flex: 1">
+            下载 TXT 记录
+          </button>
+        </div>
+        <div class="row">
+          <button class="btn btn-ghost" id="copyBackupBtn" style="flex: 1">
+            复制可读记录
+          </button>
+        </div>
+        <div class="backup-msg" id="backupMsg" style="display: none"></div>
+        <div
+          class="err"
+          id="backupErr"
+          style="display: none; margin-top: 8px"
+        ></div>
+        <textarea
+          id="backupPreview"
+          style="
+            display: none;
+            margin-top: 8px;
+            min-height: 110px;
+            font-size: 12px;
+          "
+          readonly
+        ></textarea>
+      </details>
+
+      <footer>Made with 💕</footer>
+    </div>
+
+    <!-- 盲盒刮刮乐弹窗 -->
+    <div class="modal-mask" id="scratchModal" style="display: none">
+      <div class="modal-card">
+        <div class="modal-head">
+          <span class="music-title">🎁 今日恋爱刮刮乐</span>
+          <button class="music-close" id="closeScratchBtn">✕</button>
+        </div>
+        <div class="scratch-wrap" id="scratchWrap">
+          <div class="scratch-reward" id="scratchReward">
+            <div class="sr-label">今日恋爱刮刮乐</div>
+            <div class="sr-text" id="scratchRewardText">今天的小惊喜</div>
+            <div class="sr-sub" id="scratchRewardSub">每天可刮一次</div>
+          </div>
+          <canvas id="scratchCanvas"></canvas>
+        </div>
+        <div class="hint" style="text-align: center; margin-top: 8px">
+          每天可刮一次，截图找姐姐兑现
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var hourStamp = Math.floor(Date.now() / 3600000);
+        var rnd = Math.random().toString(36).slice(2, 6);
+        var s = document.createElement("script");
+        s.src = "./index.js?v=" + hourStamp + "-" + rnd;
+        document.body.appendChild(s);
+      })();
+    </script>
+  </body>
 </html>

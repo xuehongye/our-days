@@ -65,7 +65,7 @@ self.addEventListener('fetch', event => {
           cache.put(req, fresh.clone()).catch(() => {});
           return fresh;
         } catch (e) {
-          const cached = await caches.match(req);
+          const cached = await caches.match(req, { ignoreSearch: true });
           if (cached) return cached;
           if (req.mode === 'navigate') {
             const fallback = await caches.match('./index.html');
