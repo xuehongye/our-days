@@ -14,16 +14,6 @@
     <link rel="manifest" href="./manifest.json" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
-    <script>
-      (function () {
-        var hourStamp = Math.floor(Date.now() / 3600000);
-        var rnd = Math.random().toString(36).slice(2, 6);
-        var link = document.createElement("link");
-        link.rel = "stylesheet";
-        link.href = "./index.css?v=" + hourStamp + "-" + rnd;
-        document.head.appendChild(link);
-      })();
-    </script>
     <title>我们在一起</title>
   </head>
   <body>
@@ -110,12 +100,8 @@
               value="0.5"
             />
           </div>
-          <audio id="bgMusic" loop preload="none">
-            <source
-              src="https://raw.githubusercontent.com/lzvx-coder/EchoesOfWMQ-Melody/main/%E4%B8%96%E7%95%8C%E6%AD%A3%E4%B8%AD.mp3"
-              type="audio/mpeg"
-            />
-          </audio>
+          <audio id="bgMusic" loop preload="metadata"></audio>
+          <div class="music-status" id="musicStatus">正在加载音频…</div>
         </div>
       </div>
 
@@ -176,9 +162,8 @@
       <div class="card section-card">
         <div class="section-head">
           <div class="title" style="margin-bottom: 0">✨ 里程碑进度</div>
-          <span class="hint">滑动 / 点两侧切换</span>
         </div>
-        <div id="milestoneList" class="stack-track"></div>
+        <div id="milestoneList" class="achieve-list"></div>
       </div>
 
       <!-- 主互动区 -->
@@ -330,14 +315,30 @@
         </div>
       </div>
     </div>
-
     <script>
       (function () {
         var hourStamp = Math.floor(Date.now() / 3600000);
         var rnd = Math.random().toString(36).slice(2, 6);
-        var s = document.createElement("script");
-        s.src = "./index.js?v=" + hourStamp + "-" + rnd;
-        document.body.appendChild(s);
+        var v = hourStamp + "-" + rnd;
+
+        var css = document.createElement("link");
+        css.rel = "stylesheet";
+        css.href = "./index.css?v=" + v;
+        document.head.appendChild(css);
+
+        function loadScript(src, cb) {
+          var s = document.createElement("script");
+          s.src = src;
+          s.async = false;
+          if (cb) s.onload = cb;
+          document.body.appendChild(s);
+        }
+
+        loadScript("./config.js?v=" + v, function () {
+          loadScript("./utils.js?v=" + v, function () {
+            loadScript("./index.js?v=" + v);
+          });
+        });
       })();
     </script>
   </body>

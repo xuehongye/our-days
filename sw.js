@@ -5,10 +5,12 @@ const CORE_ASSETS = [
   './',
   './index.html',
   './index.css',
+  './config.js',
+  './utils.js',
   './index.js',
   './manifest.json',
   './icon.svg',
-  './世界正中.mp3'
+  './music.mp3'
 ];
 
 self.addEventListener('install', event => {
@@ -59,7 +61,6 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       (async () => {
         try {
-          // no-store：绕开 HTTP 缓存，确保拿到 GitHub Pages 最新文件
           const fresh = await fetch(req, { cache: 'no-store' });
           const cache = await caches.open(CACHE_NAME);
           cache.put(req, fresh.clone()).catch(() => {});
@@ -67,10 +68,12 @@ self.addEventListener('fetch', event => {
         } catch (e) {
           const cached = await caches.match(req, { ignoreSearch: true });
           if (cached) return cached;
+
           if (req.mode === 'navigate') {
-            const fallback = await caches.match('./index.html');
+            const fallback = await caches.match('./index.html', { ignoreSearch: true });
             if (fallback) return fallback;
           }
+
           return new Response('', { status: 504 });
         }
       })()
@@ -81,7 +84,8 @@ self.addEventListener('fetch', event => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(req);
+      const cached = await cache.match(req, { ignoreSearch: true });
+
       const fetchPromise = fetch(req).then(res => {
         if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
         return res;
