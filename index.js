@@ -445,14 +445,16 @@ document.getElementById("logoutBtn").onclick = () => {
   showGate();
 };
 
-function showGate() {
-  loginGate.classList.remove("hidden");
-  appWrap.style.display = "none";
+function showGate(){
+  document.documentElement.classList.remove('is-logged-in');
+  loginGate.classList.remove('hidden');
+  appWrap.style.display = 'none';
 }
 
-function enterApp() {
-  loginGate.classList.add("hidden");
-  appWrap.style.display = "flex";
+function enterApp(){
+  document.documentElement.classList.add('is-logged-in');
+  loginGate.classList.add('hidden');
+  appWrap.style.display = 'flex';
   whoBadge.textContent = `当前：${roleLabel(ME)}`;
   loadMessages();
   loadWishes();
@@ -1885,26 +1887,14 @@ if (LOGGED_IN) {
   showGate();
 }
 
-if ("serviceWorker" in navigator) {
-  if (navigator.serviceWorker.controller) {
-    let refreshing = false;
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (refreshing) return;
-      refreshing = true;
-      window.location.reload();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', {
+      updateViaCache: 'none'
+    }).then(reg => {
+      reg.update().catch(() => {});
+    }).catch(err => {
+      console.warn('Service Worker 注册失败:', err);
     });
-  }
-
-  window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .register("./sw.js", {
-        updateViaCache: "none",
-      })
-      .then((reg) => {
-        reg.update().catch(() => {});
-      })
-      .catch((err) => {
-        console.warn("Service Worker 注册失败:", err);
-      });
   });
 }

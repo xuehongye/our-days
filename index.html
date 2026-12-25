@@ -15,6 +15,44 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <title>我们在一起</title>
+    <!-- 1. 先同步判断登录态，避免已登录时闪登录门 -->
+    <script>
+      try {
+        if (
+          localStorage.getItem("couple_auth") === "1" &&
+          localStorage.getItem("couple_me")
+        ) {
+          document.documentElement.classList.add("is-logged-in");
+        }
+      } catch (e) {}
+    </script>
+
+    <!-- 2. 关键首屏样式：背景 + 登录门切换 -->
+    <style>
+      html {
+        background: #ffe6ef;
+      }
+      html.is-logged-in #loginGate {
+        display: none !important;
+      }
+      html.is-logged-in #appWrap {
+        display: flex !important;
+      }
+    </style>
+
+    <!-- 3. 同步阻塞加载 CSS，保留小时+随机版本号，避免无样式闪烁 -->
+    <script>
+      (function () {
+        var hourStamp = Math.floor(Date.now() / 3600000);
+        var rnd = Math.random().toString(36).slice(2, 6);
+        var v = hourStamp + "-" + rnd;
+        window.__ASSET_V__ = v;
+
+        document.write(
+          '<link rel="stylesheet" href="./index.css?v=' + v + '">',
+        );
+      })();
+    </script>
   </head>
   <body>
     <!-- 登录门禁 -->
@@ -354,30 +392,13 @@
         </div>
       </div>
     </div>
+    <!-- 4. 同步顺序加载 JS，保证 config → utils → index -->
     <script>
       (function () {
-        var hourStamp = Math.floor(Date.now() / 3600000);
-        var rnd = Math.random().toString(36).slice(2, 6);
-        var v = hourStamp + "-" + rnd;
-
-        var css = document.createElement("link");
-        css.rel = "stylesheet";
-        css.href = "./index.css?v=" + v;
-        document.head.appendChild(css);
-
-        function loadScript(src, cb) {
-          var s = document.createElement("script");
-          s.src = src;
-          s.async = false;
-          if (cb) s.onload = cb;
-          document.body.appendChild(s);
-        }
-
-        loadScript("./config.js?v=" + v, function () {
-          loadScript("./utils.js?v=" + v, function () {
-            loadScript("./index.js?v=" + v);
-          });
-        });
+        var v = window.__ASSET_V__ || Date.now();
+        document.write('<script src="./config.js?v=' + v + '"><\/script>');
+        document.write('<script src="./utils.js?v=' + v + '"><\/script>');
+        document.write('<script src="./index.js?v=' + v + '"><\/script>');
       })();
     </script>
   </body>
