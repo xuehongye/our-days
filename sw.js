@@ -5,8 +5,11 @@ const CACHE_NAME = `${CACHE_PREFIX}${Date.now()}-${Math.random().toString(36).sl
 const CORE_ASSETS = [
   './',
   './index.html',
+  './index.css',
+  './index.js',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './世界正中.mp3'
 ];
 
 self.addEventListener('install', event => {
