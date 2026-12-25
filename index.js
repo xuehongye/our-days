@@ -2077,14 +2077,23 @@ function initFunCard() {
 }
 
 /* ---------- 注册 Service Worker（离线缓存） ---------- */
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .register("./sw.js", {
-        updateViaCache: "none",
-      })
-      .catch((err) => {
-        console.warn("Service Worker 注册失败:", err);
-      });
+if ('serviceWorker' in navigator) {
+  if (navigator.serviceWorker.controller) {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+  }
+
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', {
+      updateViaCache: 'none'
+    }).then(reg => {
+      reg.update().catch(() => {});
+    }).catch(err => {
+      console.warn('Service Worker 注册失败:', err);
+    });
   });
 }
