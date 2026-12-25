@@ -226,6 +226,24 @@
         <button class="btn" id="openScratchBtn">去刮开</button>
       </div>
 
+      <!-- 今日心情 / 经期关怀 -->
+      <div class="card mood-card" id="moodCard">
+        <div class="section-head">
+          <div class="title" style="margin-bottom: 0">💗 今日心情</div>
+          <span class="hint" id="moodDateLabel"></span>
+        </div>
+
+        <div id="moodTodayBox" class="mood-today-box">
+          <div class="mood-empty">加载中…</div>
+        </div>
+
+        <div id="moodCareBox" class="mood-care" style="display: none"></div>
+
+        <div class="mood-picker-title">选择你今天的状態</div>
+        <div class="mood-grid" id="moodGrid"></div>
+        <div class="err" id="moodErr" style="display: none"></div>
+      </div>
+
       <!-- 横向滑动：重要日子 -->
       <div class="card section-card">
         <div class="section-head">

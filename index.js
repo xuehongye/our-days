@@ -459,10 +459,10 @@ function enterApp(){
   loadMessages();
   loadWishes();
   loadCheckins();
+  loadMoods();
   setTimeout(initFunCard, 0);
   requestAnimationFrame(() => initAllStackCarousels());
 }
-
 /* -----------------------------------------------------
    5. 今日状态
    ----------------------------------------------------- */
@@ -966,6 +966,132 @@ calNext.onclick = () => {
 };
 
 /* -----------------------------------------------------
+   8.5 今日心情 / 经期关怀
+   ----------------------------------------------------- */
+let latestMoods = [];
+const moodTodayBox = document.getElementById('moodTodayBox');
+const moodCareBox = document.getElementById('moodCareBox');
+const moodGrid = document.getElementById('moodGrid');
+const moodErr = document.getElementById('moodErr');
+const moodDateLabel = document.getElementById('moodDateLabel');
+
+function renderMoodToday(){
+  if(!moodTodayBox) return;
+
+  const todayStr = localDateStr();
+  if(moodDateLabel) moodDateLabel.textContent = todayStr;
+
+  const meRec = latestMoods.find(m => m.date === todayStr && m.author === '我');
+  const herRec = latestMoods.find(m => m.date === todayStr && m.author === '她');
+
+  if(!meRec && !herRec){
+    moodTodayBox.innerHTML = `<div class="mood-empty">今天还没有记录心情，点下面选一个吧 💕</div>`;
+    if(moodCareBox){
+      moodCareBox.style.display = 'none';
+    }
+    return;
+  }
+
+  const buildRow = (role, rec) => {
+    const opt = rec ? getMoodOption(rec.mood) : null;
+    const label = roleLabel(role);
+    if(!rec || !opt){
+      return `
+        <div class="mood-current">
+          <div class="mood-current-left">
+            <span class="mood-current-name">${label}</span>
+            <span class="mood-current-none">今天还没选</span>
+          </div>
+        </div>
+      `;
+    }
+    return `
+      <div class="mood-current ${role === '她' ? 'is-her' : ''}">
+        <div class="mood-current-left">
+          <span class="mood-current-name">${label}</span>
+          <span class="mood-current-pill">${opt.emoji} ${opt.label}</span>
+        </div>
+      </div>
+    `;
+  };
+
+  moodTodayBox.innerHTML = buildRow('我', meRec) + buildRow('她', herRec);
+
+  // 乖乖状态关怀提示优先显示
+  const focusRec = herRec || meRec;
+  const focusOpt = focusRec ? getMoodOption(focusRec.mood) : null;
+
+  if(moodCareBox && focusOpt && focusOpt.care){
+    if(herRec){
+      moodCareBox.innerHTML = `${focusOpt.emoji} ${focusOpt.care}`;
+      moodCareBox.style.display = 'block';
+    }else if(meRec && ME === '她'){
+      moodCareBox.innerHTML = `${focusOpt.emoji} ${focusOpt.care}`;
+      moodCareBox.style.display = 'block';
+    }else{
+      moodCareBox.style.display = 'none';
+    }
+  }else if(moodCareBox){
+    moodCareBox.style.display = 'none';
+  }
+}
+
+function renderMoodPicker(){
+  if(!moodGrid) return;
+
+  const todayStr = localDateStr();
+  const myRec = latestMoods.find(m => m.date === todayStr && m.author === ME);
+  const myMood = myRec ? myRec.mood : '';
+
+  moodGrid.innerHTML = MOOD_OPTIONS.map(opt => `
+    <button class="mood-btn ${opt.key === myMood ? 'active' : ''}" data-mood="${opt.key}">
+      <span class="m-emoji">${opt.emoji}</span>
+      <span>${opt.label}</span>
+    </button>
+  `).join('');
+
+  moodGrid.querySelectorAll('.mood-btn').forEach(btn => {
+    btn.onclick = async () => {
+      const moodKey = btn.dataset.mood;
+      if(!moodKey || !LOGGED_IN) return;
+
+      moodErr.style.display = 'none';
+      const today = localDateStr();
+
+      try{
+        await sb('moods', {
+          method: 'POST',
+          query: '?on_conflict=date,author',
+          body: { date: today, author: ME, mood: moodKey },
+          prefer: 'resolution=merge-duplicates,return=minimal'
+        });
+        await loadMoods();
+      }catch(e){
+        moodErr.style.display = 'block';
+        moodErr.textContent = '保存心情失败：' + e.message;
+      }
+    };
+  });
+}
+
+async function loadMoods(){
+  if(!LOGGED_IN) return;
+  if(moodErr) moodErr.style.display = 'none';
+
+  try{
+    const data = await sb('moods', { query: '?select=*&order=date.desc&limit=30' });
+    latestMoods = data || [];
+    renderMoodToday();
+    renderMoodPicker();
+  }catch(e){
+    if(moodErr){
+      moodErr.style.display = 'block';
+      moodErr.textContent = '加载心情失败：' + e.message;
+    }
+  }
+}
+
+/* -----------------------------------------------------
    9. 备份与导出
    ----------------------------------------------------- */
 const backupMsg = document.getElementById("backupMsg");
@@ -1209,16 +1335,18 @@ document.querySelectorAll(".tab").forEach((btn) => {
   };
 });
 
-function refreshActiveTab() {
-  if (!LOGGED_IN || document.hidden) return;
+function refreshActiveTab(){
+  if(!LOGGED_IN || document.hidden) return;
 
-  const active = document.querySelector(".tab.active");
-  if (!active) return;
+  loadMoods();
+
+  const active = document.querySelector('.tab.active');
+  if(!active) return;
 
   const tab = active.dataset.tab;
-  if (tab === "board") loadMessages();
-  if (tab === "wish") loadWishes();
-  if (tab === "checkin") loadCheckins();
+  if(tab === 'board') loadMessages();
+  if(tab === 'wish') loadWishes();
+  if(tab === 'checkin') loadCheckins();
 }
 
 document.addEventListener("visibilitychange", () => {

@@ -177,3 +177,59 @@ const CN_DAYS = [
   '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
   '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'
 ];
+
+/* 10. 今日心情 / 经期关怀 */
+const MOOD_OPTIONS = [
+  {
+    key: 'happy',
+    label: '开心',
+    emoji: '😊',
+    care: '乖乖开心，姐姐也开心 ✨'
+  },
+  {
+    key: 'tired',
+    label: '累',
+    emoji: '🥱',
+    care: '辛苦啦，今天早点休息，姐姐给你揉揉 🫂'
+  },
+  {
+    key: 'miss',
+    label: '想姐姐',
+    emoji: '🥺',
+    care: '姐姐也在想你，马上来抱你 💕'
+  },
+  {
+    key: 'wronged',
+    label: '委屈',
+    emoji: '😢',
+    care: '谁惹乖乖不开心了？姐姐站你这边 🥺'
+  },
+  {
+    key: 'period',
+    label: '生理期',
+    emoji: '🩸',
+    care: '乖乖生理期到啦，多喝热水、别吃冰，姐姐抱抱 🤗'
+  },
+  {
+    key: 'hungry',
+    label: '想吃东西',
+    emoji: '🍰',
+    care: '想吃什么？姐姐带你去 🍰'
+  },
+  {
+    key: 'sleepy',
+    label: '困困',
+    emoji: '😴',
+    care: '晚安乖乖，姐姐陪你睡 🌙'
+  },
+  {
+    key: 'hug',
+    label: '要抱抱',
+    emoji: '🤗',
+    care: '抱抱！抱紧一点 🫂'
+  }
+];
+
+function getMoodOption(key){
+  return MOOD_OPTIONS.find(m => m.key === key) || null;
+}

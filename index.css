@@ -1619,3 +1619,138 @@ details.backup-card[open] summary::before{
   background: linear-gradient(90deg, #ff8ab3, #a06bff);
   transition: width .4s ease;
 }
+
+/* ================= 今日心情 / 经期关怀 ================= */
+.mood-card{
+  overflow: hidden;
+}
+
+.mood-today-box{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.mood-empty{
+  font-size: 13px;
+  color: #a89ab0;
+  text-align: center;
+  padding: 8px 0;
+}
+
+.mood-current{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.78);
+  border: 1px solid rgba(255,255,255,.95);
+}
+
+.mood-current.is-her{
+  background: linear-gradient(135deg, #fff0f6, #f5eaff);
+  border-color: rgba(255,107,157,.25);
+}
+
+.mood-current-left{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mood-current-name{
+  font-size: 12px;
+  font-weight: 700;
+  color: #8a6b95;
+  flex: none;
+}
+
+.mood-current-pill{
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  background: #ffe3ee;
+  color: #e0568a;
+  white-space: nowrap;
+}
+
+.mood-current-none{
+  font-size: 13px;
+  color: #b8a8c0;
+}
+
+.mood-care{
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ffe3ee, #efe1ff);
+  border: 1px solid rgba(255,107,157,.25);
+  font-size: 13px;
+  font-weight: 700;
+  color: #c94a7c;
+  line-height: 1.55;
+  margin-bottom: 12px;
+  animation: celebratePulse 2.2s ease-in-out infinite;
+}
+
+.mood-picker-title{
+  font-size: 12px;
+  font-weight: 700;
+  color: #a08aa8;
+  margin-bottom: 8px;
+}
+
+.mood-grid{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.mood-btn{
+  border: 1px solid rgba(180,150,190,.28);
+  background: rgba(255,255,255,.82);
+  border-radius: 14px;
+  padding: 9px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  color: #5a4a62;
+  font-size: 11px;
+  font-weight: 700;
+  transition: transform .12s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.mood-btn:active{
+  transform: scale(.94);
+}
+
+.mood-btn .m-emoji{
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.mood-btn.active{
+  background: linear-gradient(135deg, #ff8ab3, #a06bff);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(255,107,157,.30);
+}
+
+.mood-btn.active .m-emoji{
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.12));
+}
+
+@media (max-width: 360px){
+  .mood-grid{ gap: 6px; }
+  .mood-btn{ padding: 8px 2px; font-size: 10px; }
+  .mood-btn .m-emoji{ font-size: 18px; }
+}
