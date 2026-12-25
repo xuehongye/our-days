@@ -650,13 +650,15 @@ function showGate() {
   loginGate.classList.remove("hidden");
   appWrap.style.display = "none";
 }
-function enterApp() {
-  loginGate.classList.add("hidden");
-  appWrap.style.display = "flex";
+
+function enterApp(){
+  loginGate.classList.add('hidden');
+  appWrap.style.display = 'flex';
   whoBadge.textContent = `当前：${roleLabel(ME)}`;
   loadMessages();
   loadWishes();
   loadCheckins();
+  setTimeout(initFunCard, 0);
 }
 
 /* =====================================================
@@ -1447,6 +1449,298 @@ if (musicTrigger && musicPanel && bgMusic) {
 
   pauseBtn.addEventListener("click", () => {
     bgMusic.pause();
+  });
+}
+
+/* =====================================================
+   每日恋爱刮刮乐 + 戳一戳
+   ===================================================== */
+const SCRATCH_REWARDS = [
+  { text: '今天要对乖乖说 3 次喜欢你', sub: '截图存证 📸' },
+  { text: '奶茶券 ×1', sub: '凭截图找姐姐兑现 🧋' },
+  { text: '无条件抱抱一次', sub: '随时可用 🫂' },
+  { text: '姐姐答应你一个小要求', sub: '不过分都行 ✨' },
+  { text: '亲亲额头一次', sub: '今天有效 😘' },
+  { text: '今天乖乖最大', sub: '姐姐听话一天 👑' },
+  { text: '晚安故事 ×1', sub: '今晚讲给你听 🌙' },
+  { text: '一起看一部电影', sub: '乖乖来挑 🎬' },
+  { text: '给乖乖买个小零食', sub: '不许拒绝 🍬' },
+  { text: '姐姐说十句夸夸', sub: '不重样 💬' },
+  { text: '牵手散步 30 分钟', sub: '放下手机那种 🚶‍♀️' },
+  { text: '乖乖点歌一首', sub: '姐姐来唱或一起听 🎵' },
+  { text: '不生气券 ×1', sub: '姐姐不会凶你 🥺' },
+  { text: '一起拍一张合照', sub: '今天要拍 🤳' },
+  { text: '姐姐做一件家务', sub: '乖乖躺着 🛋️' },
+  { text: '今天多亲你一下', sub: '补昨天的 💕' },
+  { text: '陪乖乖聊到困', sub: '不许先睡 😴' },
+  { text: '给乖乖挑一个小礼物', sub: '姐姐记着 🎁' },
+  { text: '姐姐夸夸乖乖 5 分钟', sub: '认真的那种 🌸' },
+  { text: '一次“随便你”特权', sub: '姐姐都答应 🎀' }
+];
+
+const POKE_MESSAGES = [
+  '乖乖戳了戳姐姐 👉👈',
+  '姐姐收到啦，反手一个抱抱 🫂',
+  '别戳啦，再戳就要抱你了！',
+  '心动 +1 💓',
+  '姐姐在呢，怎么啦～',
+  '戳一戳成功，姐姐笑了一下 😊',
+  '再戳一下，姐姐就亲你哦 😘',
+  '乖乖今天也很可爱 🌷',
+  '姐姐摸摸头 🤍',
+  '收到乖乖的信号啦 📡',
+  '戳一下少一分想姐姐，多一分喜欢',
+  '姐姐正在赶来抱你的路上 🏃‍♀️'
+];
+
+let funCardInited = false;
+
+function hashDateStr(str){
+  let h = 2166136261;
+  for(let i = 0; i < str.length; i++){
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
+function getTodayScratchReward(){
+  const dateStr = localDateStr();
+  const idx = hashDateStr(dateStr) % SCRATCH_REWARDS.length;
+  return SCRATCH_REWARDS[idx];
+}
+
+function setupScratchCanvas(){
+  const wrap = document.getElementById('scratchWrap');
+  const canvas = document.getElementById('scratchCanvas');
+  if(!wrap || !canvas) return;
+
+  const todayStr = localDateStr();
+  const savedDate = localStorage.getItem('couple_scratch_date');
+  const reward = getTodayScratchReward();
+
+  document.getElementById('scratchRewardText').textContent = reward.text;
+  document.getElementById('scratchRewardSub').textContent = reward.sub;
+
+  if(savedDate === todayStr){
+    canvas.classList.add('revealed');
+    return;
+  }
+
+  canvas.classList.remove('revealed');
+
+  const rect = wrap.getBoundingClientRect();
+  const width = Math.max(1, Math.floor(rect.width));
+  const height = Math.max(1, Math.floor(rect.height));
+  const dpr = window.devicePixelRatio || 1;
+
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
+
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalCompositeOperation = 'source-over';
+
+  // 刮刮层渐变
+  const grad = ctx.createLinearGradient(0, 0, width, height);
+  grad.addColorStop(0, '#ff9bbd');
+  grad.addColorStop(0.5, '#c89bff');
+  grad.addColorStop(1, '#ffb3c9');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, width, height);
+
+  // 小星光纹理
+  ctx.fillStyle = 'rgba(255,255,255,.22)';
+  for(let i = 0; i < 26; i++){
+    const x = (i * 73) % width;
+    const y = (i * 41) % height;
+    ctx.beginPath();
+    ctx.arc(x, y, 2 + (i % 3), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 提示文字
+  ctx.fillStyle = 'rgba(255,255,255,.95)';
+  ctx.font = '700 15px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('👆 按住刮开今日小惊喜', width / 2, height / 2);
+
+  let drawing = false;
+  let lastX = 0, lastY = 0;
+  let moveCount = 0;
+  let revealed = false;
+
+  function getPos(e){
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * (width / r.width),
+      y: (e.clientY - r.top) * (height / r.height)
+    };
+  }
+
+  function scratchLine(x1, y1, x2, y2){
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineWidth = 28;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(x2, y2, 14, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function checkCleared(){
+    if(revealed) return;
+    const step = 10;
+    let total = 0;
+    let clear = 0;
+    try{
+      const img = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const w = canvas.width;
+      const h = canvas.height;
+      for(let y = 0; y < h; y += step){
+        for(let x = 0; x < w; x += step){
+          const idx = (y * w + x) * 4 + 3;
+          total++;
+          if(img[idx] < 80) clear++;
+        }
+      }
+    }catch(e){
+      return;
+    }
+    if(total > 0 && clear / total > 0.42){
+      revealed = true;
+      finishScratch();
+    }
+  }
+
+  function finishScratch(){
+    localStorage.setItem('couple_scratch_date', localDateStr());
+    canvas.classList.add('revealed');
+    const rewardBox = document.getElementById('scratchReward');
+    if(rewardBox){
+      rewardBox.style.animation = 'celebratePulse .9s ease 2';
+    }
+  }
+
+  canvas.onpointerdown = (e) => {
+    if(revealed) return;
+    drawing = true;
+    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+    const p = getPos(e);
+    lastX = p.x;
+    lastY = p.y;
+    scratchLine(p.x, p.y, p.x, p.y);
+  };
+
+  canvas.onpointermove = (e) => {
+    if(!drawing || revealed) return;
+    const p = getPos(e);
+    scratchLine(lastX, lastY, p.x, p.y);
+    lastX = p.x;
+    lastY = p.y;
+    moveCount++;
+    if(moveCount % 6 === 0) checkCleared();
+  };
+
+  function endDraw(e){
+    if(!drawing) return;
+    drawing = false;
+    checkCleared();
+  }
+  canvas.onpointerup = endDraw;
+  canvas.onpointercancel = endDraw;
+  canvas.onpointerleave = endDraw;
+}
+
+function getPokeCountToday(){
+  const todayStr = localDateStr();
+  const savedDate = localStorage.getItem('couple_poke_date');
+  const savedCount = Number(localStorage.getItem('couple_poke_count') || '0');
+  if(savedDate !== todayStr) return 0;
+  return savedCount;
+}
+
+function setPokeCountToday(count){
+  localStorage.setItem('couple_poke_date', localDateStr());
+  localStorage.setItem('couple_poke_count', String(count));
+}
+
+function renderPokeInfo(){
+  const info = document.getElementById('pokeInfo');
+  if(!info) return;
+  const count = getPokeCountToday();
+  if(count <= 0){
+    info.textContent = `今天还没戳过${roleLabel('我')}哦`;
+  }else{
+    info.textContent = `今天已经戳了 ${count} 下 💕`;
+  }
+}
+
+function spawnPokeParticles(){
+  const container = document.getElementById('pokeParticles');
+  if(!container) return;
+  const emojis = ['💗','💖','✨','🌸','💕','🫧','🎀'];
+  const n = 6;
+  for(let i = 0; i < n; i++){
+    const span = document.createElement('span');
+    span.className = 'poke-particle';
+    span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    const dx = (Math.random() * 120 - 60).toFixed(0) + 'px';
+    const rot = (Math.random() * 60 - 30).toFixed(0) + 'deg';
+    span.style.setProperty('--dx', dx);
+    span.style.setProperty('--rot', rot);
+    span.style.left = `calc(50% + ${(Math.random() * 40 - 20).toFixed(0)}px)`;
+    span.style.animationDelay = (i * 35) + 'ms';
+    container.appendChild(span);
+    setTimeout(() => span.remove(), 1100);
+  }
+}
+
+function bindPokeButton(){
+  const btn = document.getElementById('pokeBtn');
+  const bubble = document.getElementById('pokeBubble');
+  if(!btn || !bubble) return;
+
+  btn.onclick = () => {
+    const count = getPokeCountToday() + 1;
+    setPokeCountToday(count);
+    renderPokeInfo();
+
+    const msg = POKE_MESSAGES[Math.floor(Math.random() * POKE_MESSAGES.length)];
+    bubble.textContent = msg;
+    bubble.classList.add('show');
+    clearTimeout(bindPokeButton._bubbleTimer);
+    bindPokeButton._bubbleTimer = setTimeout(() => {
+      bubble.classList.remove('show');
+    }, 2000);
+
+    spawnPokeParticles();
+
+    if(navigator.vibrate){
+      try{ navigator.vibrate(30); }catch(e){}
+    }
+  };
+}
+
+function initFunCard(){
+  if(funCardInited) return;
+  funCardInited = true;
+
+  setupScratchCanvas();
+  renderPokeInfo();
+  bindPokeButton();
+
+  window.addEventListener('resize', () => {
+    const savedDate = localStorage.getItem('couple_scratch_date');
+    if(savedDate !== localDateStr()){
+      setupScratchCanvas();
+    }
   });
 }
 

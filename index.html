@@ -15,7 +15,7 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <title>我们在一起</title>
-    <link rel="stylesheet" href="./index.css">
+    <link rel="stylesheet" href="./index.css" />
   </head>
   <body>
     <!-- 登录门禁 -->
@@ -103,10 +103,7 @@
             />
           </div>
           <audio id="bgMusic" loop preload="none">
-            <source
-              src="./世界正中.mp3"
-              type="audio/mpeg"
-            />
+            <source src="./世界正中.mp3" type="audio/mpeg" />
           </audio>
         </div>
       </div>
@@ -139,6 +136,29 @@
         </div>
         <div id="todayStatusBody">
           <div class="today-line"><span class="today-text">加载中…</span></div>
+        </div>
+      </div>
+
+      <!-- 每日恋爱刮刮乐 / 戳一戳 -->
+      <div class="card fun-card" id="funCard">
+        <div class="title">🎁 每日小惊喜</div>
+
+        <div class="scratch-wrap" id="scratchWrap">
+          <div class="scratch-reward" id="scratchReward">
+            <div class="sr-label">今日恋爱刮刮乐</div>
+            <div class="sr-text" id="scratchRewardText">今天的小惊喜</div>
+            <div class="sr-sub" id="scratchRewardSub">每天可刮一次</div>
+          </div>
+          <canvas id="scratchCanvas"></canvas>
+        </div>
+
+        <div class="poke-stage">
+          <div class="poke-head">
+            <span class="poke-info" id="pokeInfo">今天还没戳过姐姐哦</span>
+            <button class="btn poke-btn" id="pokeBtn">👉 戳一戳</button>
+          </div>
+          <div class="poke-bubble" id="pokeBubble"></div>
+          <div class="poke-particles" id="pokeParticles"></div>
         </div>
       </div>
 
