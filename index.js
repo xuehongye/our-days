@@ -651,23 +651,68 @@ function showGate() {
   appWrap.style.display = "none";
 }
 
-function enterApp(){
-  loginGate.classList.add('hidden');
-  appWrap.style.display = 'flex';
+function enterApp() {
+  loginGate.classList.add("hidden");
+  appWrap.style.display = "flex";
   whoBadge.textContent = `当前：${roleLabel(ME)}`;
   loadMessages();
   loadWishes();
   loadCheckins();
   setTimeout(initFunCard, 0);
+  requestAnimationFrame(() => {
+    initAllStackCarousels();
+  });
 }
 
 /* =====================================================
    留言板
    ===================================================== */
 let latestMessages = [];
+let messagesExpanded = false;
 const msgList = document.getElementById("msgList");
 const msgInput = document.getElementById("msgInput");
 const msgErr = document.getElementById("msgErr");
+
+function renderMessagesList() {
+  if (!latestMessages.length) {
+    msgList.innerHTML = '<div class="empty">还没有留言，写第一句吧 💌</div>';
+    return;
+  }
+
+  const hasMore = latestMessages.length > 2;
+  const listToShow =
+    !messagesExpanded && hasMore ? latestMessages.slice(0, 2) : latestMessages;
+
+  let html = listToShow
+    .map(
+      (m) => `
+    <div class="msg" style="margin-top:10px">
+      <div class="meta"><span>${esc(roleLabel(m.author))}</span><span>${fmtTime(m.created_at)}</span></div>
+      <div class="text">${esc(m.content)}</div>
+    </div>
+  `,
+    )
+    .join("");
+
+  if (hasMore) {
+    const hiddenCount = latestMessages.length - 2;
+    html += `
+      <button class="btn btn-ghost" id="msgToggleBtn" style="width:100%;margin-top:10px">
+        ${messagesExpanded ? "收起留言" : `展开更多留言（还有 ${hiddenCount} 条）`}
+      </button>
+    `;
+  }
+
+  msgList.innerHTML = html;
+
+  const toggleBtn = document.getElementById("msgToggleBtn");
+  if (toggleBtn) {
+    toggleBtn.onclick = () => {
+      messagesExpanded = !messagesExpanded;
+      renderMessagesList();
+    };
+  }
+}
 
 async function loadMessages() {
   if (!LOGGED_IN) return;
@@ -678,20 +723,7 @@ async function loadMessages() {
     });
     latestMessages = data || [];
     renderTodayStatus();
-    if (!latestMessages.length) {
-      msgList.innerHTML = '<div class="empty">还没有留言，写第一句吧 💌</div>';
-      return;
-    }
-    msgList.innerHTML = latestMessages
-      .map(
-        (m) => `
-      <div class="msg" style="margin-top:10px">
-        <div class="meta"><span>${esc(roleLabel(m.author))}</span><span>${fmtTime(m.created_at)}</span></div>
-        <div class="text">${esc(m.content)}</div>
-      </div>
-    `,
-      )
-      .join("");
+    renderMessagesList();
   } catch (e) {
     msgErr.style.display = "block";
     msgErr.textContent = "加载留言失败：" + e.message;
@@ -711,6 +743,7 @@ document.getElementById("msgSend").onclick = async () => {
       prefer: "return=minimal",
     });
     msgInput.value = "";
+    messagesExpanded = false;
     await loadMessages();
   } catch (e) {
     msgErr.style.display = "block";
@@ -899,43 +932,26 @@ function renderTodayStatus() {
   const totalWish = latestWishes.length;
   const doneWish = latestWishes.filter((w) => w.done).length;
 
-  const latestMsg = latestMessages[0];
-  const nextEvent = rows[0];
-
   body.innerHTML = `
     <div class="today-line">
-      <span class="today-tag">今日打卡</span>
       <span class="today-text">
         <span class="status-pill ${hasMe ? "ok" : "no"}">${roleLabel("我")}${hasMe ? " ✅" : " 未打卡"}</span>
         <span class="status-pill ${hasHer ? "ok" : "no"}">${roleLabel("她")}${hasHer ? " ✅" : " 未打卡"}</span>
+        <span class="hero-wish-chip">心愿 ${doneWish}/${totalWish}</span>
       </span>
-    </div>
-    <div class="today-line">
-      <span class="today-tag">心愿进度</span>
-      <span class="today-text">已完成 ${doneWish} / ${totalWish} 个心愿</span>
-    </div>
-    <div class="today-line">
-      <span class="today-tag">最新留言</span>
-      <span class="today-text">${latestMsg ? `${esc(roleLabel(latestMsg.author))}：${esc(truncateText(latestMsg.content, 36))}` : "还没有留言"}</span>
-    </div>
-    <div class="today-line">
-      <span class="today-tag">下一个日子</span>
-      <span class="today-text">${nextEvent ? `${nextEvent.emoji || ""} ${esc(nextEvent.name)} · ${nextEvent.left === 0 ? "就是今天 🎉" : "还有 " + nextEvent.left + " 天"}` : "暂无"}</span>
     </div>
   `;
 }
 
-document.getElementById("todayRefreshBtn").onclick = async () => {
-  const btn = document.getElementById("todayRefreshBtn");
-  btn.disabled = true;
-  btn.textContent = "刷新中…";
-  try {
+/* 新布局去掉了单独的刷新按钮，改为点击主卡片里的今日状态手动刷新 */
+const todayStatusBodyEl = document.getElementById("todayStatusBody");
+if (todayStatusBodyEl) {
+  todayStatusBodyEl.style.cursor = "pointer";
+  todayStatusBodyEl.title = "点击刷新";
+  todayStatusBodyEl.onclick = async () => {
     await Promise.allSettled([loadMessages(), loadWishes(), loadCheckins()]);
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "刷新";
-  }
-};
+  };
+}
 
 function renderToday(todayMap) {
   const date = localDateStr();
@@ -1378,6 +1394,280 @@ document.addEventListener("visibilitychange", () => {
 setInterval(refreshActiveTab, 15000);
 
 /* =====================================================
+   堆叠轮播：严格左中右三张 + 点击切换 + 拖动切换
+   ===================================================== */
+function initStackCarousel(container){
+  if(!container) return;
+
+  const getItems = () => Array.from(container.children).filter(el =>
+    el.classList && (el.classList.contains('item') || el.classList.contains('ms-row'))
+  );
+
+  let items = getItems();
+  container.classList.toggle('is-empty', !items.length);
+  if(!items.length) return;
+
+  if(container._stackInited){
+    if(container._stackRelayout) container._stackRelayout();
+    return;
+  }
+  container._stackInited = true;
+
+  let current = 0;
+  let dragX = 0;
+  let isDragging = false;
+  let pointerId = null;
+  let startX = 0;
+  let startY = 0;
+  let lastX = 0;
+  let lastTime = 0;
+  let velocity = 0;
+  let moved = false;
+  let downItem = null;
+  let animTimer = null;
+
+  function setAnimating(on){
+    if(on){
+      container.classList.add('is-animating');
+      clearTimeout(animTimer);
+      animTimer = setTimeout(() => {
+        container.classList.remove('is-animating');
+      }, 360);
+    }else{
+      clearTimeout(animTimer);
+      container.classList.remove('is-animating');
+    }
+  }
+
+  function renderStack(){
+    const cw = container.clientWidth || 360;
+    const step = Math.max(130, cw * 0.56);
+    const dragFraction = dragX / step;
+
+    items.forEach((el, i) => {
+      // 只允许显示当前、左边一张、右边一张
+      const indexDiff = i - current;
+      if(Math.abs(indexDiff) > 1){
+        el.style.opacity = '0';
+        el.style.pointerEvents = 'none';
+        el.style.zIndex = '0';
+        el.style.transform = 'translate(-50%, -50%) scale(.82)';
+        el.classList.remove('is-active');
+        return;
+      }
+
+      const rel = indexDiff + dragFraction;
+      const abs = Math.abs(rel);
+
+      // 拖动时远离中间的那张平滑淡出，避免半露在边缘
+      const edgeFade = abs <= 0.85 ? 1 : Math.max(0, 1 - (abs - 0.85) * 1.6);
+
+      const x = rel * (cw * 0.195);
+      const y = Math.min(abs, 1.2) * 5;
+      const scale = 1 - Math.min(abs, 1.2) * 0.12;
+      const rotate = rel * 3.2;
+      const opacity = (1 - Math.min(abs, 1.2) * 0.12) * edgeFade;
+
+      const z = 30 - Math.round(Math.min(abs, 1.2) * 10);
+
+      el.style.transform =
+        `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) ` +
+        `scale(${scale.toFixed(3)}) rotate(${rotate.toFixed(2)}deg)`;
+      el.style.opacity = opacity.toFixed(2);
+      el.style.zIndex = String(z);
+      el.style.pointerEvents = opacity > 0.25 ? 'auto' : 'none';
+
+      el.classList.toggle('is-active', Math.abs(indexDiff) === 0 && abs < 0.35);
+    });
+  }
+
+  function goTo(index, animate = true){
+    const next = Math.max(0, Math.min(items.length - 1, index));
+    if(next === current && dragX === 0) return;
+    current = next;
+    dragX = 0;
+    if(animate) setAnimating(true);
+    renderStack();
+  }
+
+  function cancelDrag(){
+    isDragging = false;
+    pointerId = null;
+    dragX = 0;
+    container.classList.remove('is-dragging');
+    setAnimating(true);
+    renderStack();
+  }
+
+  function onPointerDown(e){
+    if(items.length <= 1) return;
+    if(e.button !== undefined && e.button !== 0) return;
+
+    setAnimating(false);
+    pointerId = e.pointerId;
+    startX = e.clientX;
+    startY = e.clientY;
+    lastX = e.clientX;
+    lastTime = performance.now();
+    velocity = 0;
+    dragX = 0;
+    moved = false;
+
+    downItem = e.target && e.target.closest
+      ? e.target.closest('.item, .ms-row')
+      : null;
+
+    isDragging = true;
+    container.classList.add('is-dragging');
+    try{ container.setPointerCapture(pointerId); }catch(err){}
+  }
+
+  function onPointerMove(e){
+    if(!isDragging || e.pointerId !== pointerId) return;
+
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if(!moved && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 10){
+      cancelDrag();
+      return;
+    }
+
+    if(!moved && (Math.abs(dx) > 8 || Math.abs(dy) > 8)){
+      moved = true;
+    }
+
+    const now = performance.now();
+    const dt = Math.max(1, now - lastTime);
+    velocity = (e.clientX - lastX) / dt;
+    lastX = e.clientX;
+    lastTime = now;
+
+    let nextDrag = dx;
+    if(current === 0 && nextDrag > 0) nextDrag *= 0.32;
+    if(current === items.length - 1 && nextDrag < 0) nextDrag *= 0.32;
+
+    dragX = nextDrag;
+    renderStack();
+  }
+
+  function onPointerUp(e){
+    if(!isDragging || (pointerId !== null && e.pointerId !== pointerId)) return;
+
+    isDragging = false;
+    pointerId = null;
+    container.classList.remove('is-dragging');
+
+    if(!moved){
+      const targetItem = downItem;
+      downItem = null;
+
+      if(targetItem && targetItem.parentElement === container){
+        const idx = items.indexOf(targetItem);
+        if(idx >= 0 && idx !== current){
+          goTo(idx, true);
+          return;
+        }
+      }
+      dragX = 0;
+      setAnimating(true);
+      renderStack();
+      return;
+    }
+
+    downItem = null;
+
+    const step = Math.max(130, (container.clientWidth || 360) * 0.56);
+    const dragFraction = dragX / step;
+    const flickLeft = velocity < -0.35;
+    const flickRight = velocity > 0.35;
+
+    if(dragFraction < -0.22 || flickLeft){
+      goTo(current + 1, true);
+    }else if(dragFraction > 0.22 || flickRight){
+      goTo(current - 1, true);
+    }else{
+      dragX = 0;
+      setAnimating(true);
+      renderStack();
+    }
+  }
+
+  container.addEventListener('pointerdown', onPointerDown);
+  container.addEventListener('pointermove', onPointerMove);
+  container.addEventListener('pointerup', onPointerUp);
+  container.addEventListener('pointercancel', onPointerUp);
+  container.addEventListener('pointerleave', (e) => {
+    if(isDragging && pointerId === e.pointerId) onPointerUp(e);
+  });
+
+  container.addEventListener('click', (e) => {
+    if(moved) return;
+    const item = e.target && e.target.closest ? e.target.closest('.item, .ms-row') : null;
+    if(!item || item.parentElement !== container) return;
+    const idx = items.indexOf(item);
+    if(idx >= 0 && idx !== current){
+      goTo(idx, true);
+    }
+  });
+
+  function relayout(){
+    items = getItems();
+    container.classList.toggle('is-empty', !items.length);
+    if(!items.length) return;
+    if(current >= items.length) current = items.length - 1;
+    renderStack();
+  }
+
+  container._stackRelayout = relayout;
+
+  if('ResizeObserver' in window){
+    const ro = new ResizeObserver(() => relayout());
+    ro.observe(container);
+  }
+  window.addEventListener('resize', relayout);
+
+  relayout();
+  requestAnimationFrame(relayout);
+  setTimeout(relayout, 80);
+}
+
+function initAllStackCarousels(){
+  const listEl = document.getElementById('list');
+  const msEl = document.getElementById('milestoneList');
+  if(listEl) initStackCarousel(listEl);
+  if(msEl) initStackCarousel(msEl);
+}
+
+function initAllStackCarousels(){
+  const listEl = document.getElementById('list');
+  const msEl = document.getElementById('milestoneList');
+  if(listEl) initStackCarousel(listEl);
+  if(msEl) initStackCarousel(msEl);
+}
+
+function initAllStackCarousels(){
+  const listEl = document.getElementById('list');
+  const msEl = document.getElementById('milestoneList');
+  if(listEl) initStackCarousel(listEl);
+  if(msEl) initStackCarousel(msEl);
+}
+
+function initAllStackCarousels() {
+  const listEl = document.getElementById("list");
+  const msEl = document.getElementById("milestoneList");
+  if (listEl) initStackCarousel(listEl);
+  if (msEl) initStackCarousel(msEl);
+}
+
+function initAllStackCarousels() {
+  const listEl = document.getElementById("list");
+  const msEl = document.getElementById("milestoneList");
+  if (listEl) initStackCarousel(listEl);
+  if (msEl) initStackCarousel(msEl);
+}
+
+/* =====================================================
    启动初始化（放在所有定义之后）
    ===================================================== */
 if (LOGGED_IN) {
@@ -1456,78 +1746,78 @@ if (musicTrigger && musicPanel && bgMusic) {
    每日恋爱刮刮乐 + 戳一戳
    ===================================================== */
 const SCRATCH_REWARDS = [
-  { text: '今天要对乖乖说 3 次喜欢你', sub: '截图存证 📸' },
-  { text: '奶茶券 ×1', sub: '凭截图找姐姐兑现 🧋' },
-  { text: '无条件抱抱一次', sub: '随时可用 🫂' },
-  { text: '姐姐答应你一个小要求', sub: '不过分都行 ✨' },
-  { text: '亲亲额头一次', sub: '今天有效 😘' },
-  { text: '今天乖乖最大', sub: '姐姐听话一天 👑' },
-  { text: '晚安故事 ×1', sub: '今晚讲给你听 🌙' },
-  { text: '一起看一部电影', sub: '乖乖来挑 🎬' },
-  { text: '给乖乖买个小零食', sub: '不许拒绝 🍬' },
-  { text: '姐姐说十句夸夸', sub: '不重样 💬' },
-  { text: '牵手散步 30 分钟', sub: '放下手机那种 🚶‍♀️' },
-  { text: '乖乖点歌一首', sub: '姐姐来唱或一起听 🎵' },
-  { text: '不生气券 ×1', sub: '姐姐不会凶你 🥺' },
-  { text: '一起拍一张合照', sub: '今天要拍 🤳' },
-  { text: '姐姐做一件家务', sub: '乖乖躺着 🛋️' },
-  { text: '今天多亲你一下', sub: '补昨天的 💕' },
-  { text: '陪乖乖聊到困', sub: '不许先睡 😴' },
-  { text: '给乖乖挑一个小礼物', sub: '姐姐记着 🎁' },
-  { text: '姐姐夸夸乖乖 5 分钟', sub: '认真的那种 🌸' },
-  { text: '一次“随便你”特权', sub: '姐姐都答应 🎀' }
+  { text: "今天要对乖乖说 3 次喜欢你", sub: "截图存证 📸" },
+  { text: "奶茶券 ×1", sub: "凭截图找姐姐兑现 🧋" },
+  { text: "无条件抱抱一次", sub: "随时可用 🫂" },
+  { text: "姐姐答应你一个小要求", sub: "不过分都行 ✨" },
+  { text: "亲亲额头一次", sub: "今天有效 😘" },
+  { text: "今天乖乖最大", sub: "姐姐听话一天 👑" },
+  { text: "晚安故事 ×1", sub: "今晚讲给你听 🌙" },
+  { text: "一起看一部电影", sub: "乖乖来挑 🎬" },
+  { text: "给乖乖买个小零食", sub: "不许拒绝 🍬" },
+  { text: "姐姐说十句夸夸", sub: "不重样 💬" },
+  { text: "牵手散步 30 分钟", sub: "放下手机那种 🚶‍♀️" },
+  { text: "乖乖点歌一首", sub: "姐姐来唱或一起听 🎵" },
+  { text: "不生气券 ×1", sub: "姐姐不会凶你 🥺" },
+  { text: "一起拍一张合照", sub: "今天要拍 🤳" },
+  { text: "姐姐做一件家务", sub: "乖乖躺着 🛋️" },
+  { text: "今天多亲你一下", sub: "补昨天的 💕" },
+  { text: "陪乖乖聊到困", sub: "不许先睡 😴" },
+  { text: "给乖乖挑一个小礼物", sub: "姐姐记着 🎁" },
+  { text: "姐姐夸夸乖乖 5 分钟", sub: "认真的那种 🌸" },
+  { text: "一次“随便你”特权", sub: "姐姐都答应 🎀" },
 ];
 
 const POKE_MESSAGES = [
-  '乖乖戳了戳姐姐 👉👈',
-  '姐姐收到啦，反手一个抱抱 🫂',
-  '别戳啦，再戳就要抱你了！',
-  '心动 +1 💓',
-  '姐姐在呢，怎么啦～',
-  '戳一戳成功，姐姐笑了一下 😊',
-  '再戳一下，姐姐就亲你哦 😘',
-  '乖乖今天也很可爱 🌷',
-  '姐姐摸摸头 🤍',
-  '收到乖乖的信号啦 📡',
-  '戳一下少一分想姐姐，多一分喜欢',
-  '姐姐正在赶来抱你的路上 🏃‍♀️'
+  "乖乖戳了戳姐姐 👉👈",
+  "姐姐收到啦，反手一个抱抱 🫂",
+  "别戳啦，再戳就要抱你了！",
+  "心动 +1 💓",
+  "姐姐在呢，怎么啦～",
+  "戳一戳成功，姐姐笑了一下 😊",
+  "再戳一下，姐姐就亲你哦 😘",
+  "乖乖今天也很可爱 🌷",
+  "姐姐摸摸头 🤍",
+  "收到乖乖的信号啦 📡",
+  "戳一下少一分想姐姐，多一分喜欢",
+  "姐姐正在赶来抱你的路上 🏃‍♀️",
 ];
 
 let funCardInited = false;
 
-function hashDateStr(str){
+function hashDateStr(str) {
   let h = 2166136261;
-  for(let i = 0; i < str.length; i++){
+  for (let i = 0; i < str.length; i++) {
     h ^= str.charCodeAt(i);
     h = Math.imul(h, 16777619);
   }
   return Math.abs(h);
 }
 
-function getTodayScratchReward(){
+function getTodayScratchReward() {
   const dateStr = localDateStr();
   const idx = hashDateStr(dateStr) % SCRATCH_REWARDS.length;
   return SCRATCH_REWARDS[idx];
 }
 
-function setupScratchCanvas(){
-  const wrap = document.getElementById('scratchWrap');
-  const canvas = document.getElementById('scratchCanvas');
-  if(!wrap || !canvas) return;
+function setupScratchCanvas() {
+  const wrap = document.getElementById("scratchWrap");
+  const canvas = document.getElementById("scratchCanvas");
+  if (!wrap || !canvas) return;
 
   const todayStr = localDateStr();
-  const savedDate = localStorage.getItem('couple_scratch_date');
+  const savedDate = localStorage.getItem("couple_scratch_date");
   const reward = getTodayScratchReward();
 
-  document.getElementById('scratchRewardText').textContent = reward.text;
-  document.getElementById('scratchRewardSub').textContent = reward.sub;
+  document.getElementById("scratchRewardText").textContent = reward.text;
+  document.getElementById("scratchRewardSub").textContent = reward.sub;
 
-  if(savedDate === todayStr){
-    canvas.classList.add('revealed');
+  if (savedDate === todayStr) {
+    canvas.classList.add("revealed");
     return;
   }
 
-  canvas.classList.remove('revealed');
+  canvas.classList.remove("revealed");
 
   const rect = wrap.getBoundingClientRect();
   const width = Math.max(1, Math.floor(rect.width));
@@ -1537,21 +1827,21 @@ function setupScratchCanvas(){
   canvas.width = width * dpr;
   canvas.height = height * dpr;
 
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalCompositeOperation = "source-over";
 
   // 刮刮层渐变
   const grad = ctx.createLinearGradient(0, 0, width, height);
-  grad.addColorStop(0, '#ff9bbd');
-  grad.addColorStop(0.5, '#c89bff');
-  grad.addColorStop(1, '#ffb3c9');
+  grad.addColorStop(0, "#ff9bbd");
+  grad.addColorStop(0.5, "#c89bff");
+  grad.addColorStop(1, "#ffb3c9");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
 
   // 小星光纹理
-  ctx.fillStyle = 'rgba(255,255,255,.22)';
-  for(let i = 0; i < 26; i++){
+  ctx.fillStyle = "rgba(255,255,255,.22)";
+  for (let i = 0; i < 26; i++) {
     const x = (i * 73) % width;
     const y = (i * 41) % height;
     ctx.beginPath();
@@ -1560,30 +1850,32 @@ function setupScratchCanvas(){
   }
 
   // 提示文字
-  ctx.fillStyle = 'rgba(255,255,255,.95)';
-  ctx.font = '700 15px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('👆 按住刮开今日小惊喜', width / 2, height / 2);
+  ctx.fillStyle = "rgba(255,255,255,.95)";
+  ctx.font =
+    '700 15px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("👆 按住刮开今日小惊喜", width / 2, height / 2);
 
   let drawing = false;
-  let lastX = 0, lastY = 0;
+  let lastX = 0,
+    lastY = 0;
   let moveCount = 0;
   let revealed = false;
 
-  function getPos(e){
+  function getPos(e) {
     const r = canvas.getBoundingClientRect();
     return {
       x: (e.clientX - r.left) * (width / r.width),
-      y: (e.clientY - r.top) * (height / r.height)
+      y: (e.clientY - r.top) * (height / r.height),
     };
   }
 
-  function scratchLine(x1, y1, x2, y2){
-    ctx.globalCompositeOperation = 'destination-out';
+  function scratchLine(x1, y1, x2, y2) {
+    ctx.globalCompositeOperation = "destination-out";
     ctx.lineWidth = 28;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
@@ -1594,42 +1886,43 @@ function setupScratchCanvas(){
     ctx.fill();
   }
 
-  function checkCleared(){
-    if(revealed) return;
+  function checkCleared() {
+    if (revealed) return;
     const step = 10;
     let total = 0;
     let clear = 0;
-    try{
+    try {
       const img = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
       const w = canvas.width;
       const h = canvas.height;
-      for(let y = 0; y < h; y += step){
-        for(let x = 0; x < w; x += step){
+      for (let y = 0; y < h; y += step) {
+        for (let x = 0; x < w; x += step) {
           const idx = (y * w + x) * 4 + 3;
           total++;
-          if(img[idx] < 80) clear++;
+          if (img[idx] < 80) clear++;
         }
       }
-    }catch(e){
+    } catch (e) {
       return;
     }
-    if(total > 0 && clear / total > 0.42){
+    if (total > 0 && clear / total > 0.42) {
       revealed = true;
       finishScratch();
     }
   }
 
-  function finishScratch(){
-    localStorage.setItem('couple_scratch_date', localDateStr());
-    canvas.classList.add('revealed');
-    const rewardBox = document.getElementById('scratchReward');
-    if(rewardBox){
-      rewardBox.style.animation = 'celebratePulse .9s ease 2';
+  function finishScratch() {
+    localStorage.setItem("couple_scratch_date", localDateStr());
+    canvas.classList.add("revealed");
+    const rewardBox = document.getElementById("scratchReward");
+    if (rewardBox) {
+      rewardBox.style.animation = "celebratePulse .9s ease 2";
     }
+    updateBlindBoxState();
   }
 
   canvas.onpointerdown = (e) => {
-    if(revealed) return;
+    if (revealed) return;
     drawing = true;
     canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
     const p = getPos(e);
@@ -1639,17 +1932,17 @@ function setupScratchCanvas(){
   };
 
   canvas.onpointermove = (e) => {
-    if(!drawing || revealed) return;
+    if (!drawing || revealed) return;
     const p = getPos(e);
     scratchLine(lastX, lastY, p.x, p.y);
     lastX = p.x;
     lastY = p.y;
     moveCount++;
-    if(moveCount % 6 === 0) checkCleared();
+    if (moveCount % 6 === 0) checkCleared();
   };
 
-  function endDraw(e){
-    if(!drawing) return;
+  function endDraw(e) {
+    if (!drawing) return;
     drawing = false;
     checkCleared();
   }
@@ -1658,54 +1951,54 @@ function setupScratchCanvas(){
   canvas.onpointerleave = endDraw;
 }
 
-function getPokeCountToday(){
+function getPokeCountToday() {
   const todayStr = localDateStr();
-  const savedDate = localStorage.getItem('couple_poke_date');
-  const savedCount = Number(localStorage.getItem('couple_poke_count') || '0');
-  if(savedDate !== todayStr) return 0;
+  const savedDate = localStorage.getItem("couple_poke_date");
+  const savedCount = Number(localStorage.getItem("couple_poke_count") || "0");
+  if (savedDate !== todayStr) return 0;
   return savedCount;
 }
 
-function setPokeCountToday(count){
-  localStorage.setItem('couple_poke_date', localDateStr());
-  localStorage.setItem('couple_poke_count', String(count));
+function setPokeCountToday(count) {
+  localStorage.setItem("couple_poke_date", localDateStr());
+  localStorage.setItem("couple_poke_count", String(count));
 }
 
-function renderPokeInfo(){
-  const info = document.getElementById('pokeInfo');
-  if(!info) return;
+function renderPokeInfo() {
+  const info = document.getElementById("pokeInfo");
+  if (!info) return;
   const count = getPokeCountToday();
-  if(count <= 0){
-    info.textContent = `今天还没戳过${roleLabel('我')}哦`;
-  }else{
+  if (count <= 0) {
+    info.textContent = `今天还没戳过${roleLabel("我")}哦`;
+  } else {
     info.textContent = `今天已经戳了 ${count} 下 💕`;
   }
 }
 
-function spawnPokeParticles(){
-  const container = document.getElementById('pokeParticles');
-  if(!container) return;
-  const emojis = ['💗','💖','✨','🌸','💕','🫧','🎀'];
+function spawnPokeParticles() {
+  const container = document.getElementById("pokeParticles");
+  if (!container) return;
+  const emojis = ["💗", "💖", "✨", "🌸", "💕", "🫧", "🎀"];
   const n = 6;
-  for(let i = 0; i < n; i++){
-    const span = document.createElement('span');
-    span.className = 'poke-particle';
+  for (let i = 0; i < n; i++) {
+    const span = document.createElement("span");
+    span.className = "poke-particle";
     span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-    const dx = (Math.random() * 120 - 60).toFixed(0) + 'px';
-    const rot = (Math.random() * 60 - 30).toFixed(0) + 'deg';
-    span.style.setProperty('--dx', dx);
-    span.style.setProperty('--rot', rot);
+    const dx = (Math.random() * 120 - 60).toFixed(0) + "px";
+    const rot = (Math.random() * 60 - 30).toFixed(0) + "deg";
+    span.style.setProperty("--dx", dx);
+    span.style.setProperty("--rot", rot);
     span.style.left = `calc(50% + ${(Math.random() * 40 - 20).toFixed(0)}px)`;
-    span.style.animationDelay = (i * 35) + 'ms';
+    span.style.animationDelay = i * 35 + "ms";
     container.appendChild(span);
     setTimeout(() => span.remove(), 1100);
   }
 }
 
-function bindPokeButton(){
-  const btn = document.getElementById('pokeBtn');
-  const bubble = document.getElementById('pokeBubble');
-  if(!btn || !bubble) return;
+function bindPokeButton() {
+  const btn = document.getElementById("pokeBtn");
+  const bubble = document.getElementById("pokeBubble");
+  if (!btn || !bubble) return;
 
   btn.onclick = () => {
     const count = getPokeCountToday() + 1;
@@ -1714,34 +2007,73 @@ function bindPokeButton(){
 
     const msg = POKE_MESSAGES[Math.floor(Math.random() * POKE_MESSAGES.length)];
     bubble.textContent = msg;
-    bubble.classList.add('show');
+    bubble.classList.add("show");
     clearTimeout(bindPokeButton._bubbleTimer);
     bindPokeButton._bubbleTimer = setTimeout(() => {
-      bubble.classList.remove('show');
+      bubble.classList.remove("show");
     }, 2000);
 
     spawnPokeParticles();
 
-    if(navigator.vibrate){
-      try{ navigator.vibrate(30); }catch(e){}
+    if (navigator.vibrate) {
+      try {
+        navigator.vibrate(30);
+      } catch (e) {}
     }
   };
 }
 
-function initFunCard(){
-  if(funCardInited) return;
+function updateBlindBoxState() {
+  const sub = document.getElementById("blindBoxSub");
+  const btn = document.getElementById("openScratchBtn");
+  if (!sub || !btn) return;
+
+  const savedDate = localStorage.getItem("couple_scratch_date");
+  if (savedDate === localDateStr()) {
+    const reward = getTodayScratchReward();
+    sub.textContent = `今日奖励：${reward.text}`;
+    btn.textContent = "查看奖励";
+  } else {
+    sub.textContent = "点击刮开今日小惊喜";
+    btn.textContent = "去刮开";
+  }
+}
+
+function openScratchModal() {
+  const modal = document.getElementById("scratchModal");
+  if (!modal) return;
+  modal.style.display = "flex";
+  setTimeout(() => {
+    setupScratchCanvas();
+    updateBlindBoxState();
+  }, 30);
+}
+
+function closeScratchModal() {
+  const modal = document.getElementById("scratchModal");
+  if (modal) modal.style.display = "none";
+}
+
+function initFunCard() {
+  if (funCardInited) return;
   funCardInited = true;
 
-  setupScratchCanvas();
   renderPokeInfo();
   bindPokeButton();
+  updateBlindBoxState();
 
-  window.addEventListener('resize', () => {
-    const savedDate = localStorage.getItem('couple_scratch_date');
-    if(savedDate !== localDateStr()){
-      setupScratchCanvas();
-    }
-  });
+  const openBtn = document.getElementById("openScratchBtn");
+  const closeBtn = document.getElementById("closeScratchBtn");
+  const modal = document.getElementById("scratchModal");
+
+  if (openBtn) openBtn.onclick = openScratchModal;
+  if (closeBtn) closeBtn.onclick = closeScratchModal;
+
+  if (modal) {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeScratchModal();
+    });
+  }
 }
 
 /* ---------- 注册 Service Worker（离线缓存） ---------- */
