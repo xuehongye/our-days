@@ -15,9 +15,12 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <title>我们在一起</title>
-    <!-- 1. 先同步判断登录态，避免已登录时闪登录门 -->
+    <!-- 1. 先同步判断登录态，避免已登录时闪登录门，主题读取 -->
     <script>
       try {
+        var savedTheme = localStorage.getItem("couple_theme") || "sweet";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+
         if (
           localStorage.getItem("couple_auth") === "1" &&
           localStorage.getItem("couple_me")
@@ -32,6 +35,16 @@
       html {
         background: #ffe6ef;
       }
+      html[data-theme="cream"] {
+        background: #fff8ed;
+      }
+      html[data-theme="mint"] {
+        background: #e9fbf5;
+      }
+      html[data-theme="night"] {
+        background: #161428;
+      }
+
       html.is-logged-in #loginGate {
         display: none !important;
       }
@@ -115,9 +128,17 @@
         <button class="music-trigger" id="musicTrigger" title="背景音乐">
           🎵 音乐
         </button>
+        <button
+          class="who-btn theme-trigger"
+          id="themeTrigger"
+          title="切换主题"
+        >
+          🎨 主题
+        </button>
         <span class="who-badge" id="whoBadge">当前：姐姐</span>
         <button class="who-btn" id="logoutBtn">退出</button>
 
+        <!-- 音乐面板保持原样 -->
         <div class="music-panel" id="musicPanel">
           <div class="music-panel-head">
             <span class="music-title">🎵 世界正中 - 陈粒</span>
@@ -138,8 +159,17 @@
               value="0.5"
             />
           </div>
-          <audio id="bgMusic" loop preload="metadata"></audio>
           <div class="music-status" id="musicStatus">正在加载音频…</div>
+          <audio id="bgMusic" loop preload="metadata"></audio>
+        </div>
+
+        <!-- 新增主题面板 -->
+        <div class="theme-panel" id="themePanel">
+          <div class="music-panel-head">
+            <span class="music-title">🎨 选择氛围主题</span>
+            <button class="music-close" id="themeClose" title="收起">✕</button>
+          </div>
+          <div class="theme-grid" id="themeGrid"></div>
         </div>
       </div>
 
@@ -224,6 +254,18 @@
           <div class="blindbox-sub" id="blindBoxSub">点击刮开今日小惊喜</div>
         </div>
         <button class="btn" id="openScratchBtn">去刮开</button>
+      </div>
+
+      <!-- 今天吃什么 / 约会去哪 入口 -->
+      <div class="card wheel-entry-card" id="wheelEntryCard">
+        <div class="blindbox-left">
+          <div class="blindbox-title">🎡 选择困难症救星</div>
+          <div class="blindbox-sub">不知道吃什么、去哪玩？让转盘决定</div>
+        </div>
+        <div class="wheel-entry-actions">
+          <button class="btn btn-ghost" id="openWheelFoodBtn">吃什么</button>
+          <button class="btn btn-ghost" id="openWheelDateBtn">去哪</button>
+        </div>
       </div>
 
       <!-- 今日心情 / 经期关怀 -->
@@ -410,6 +452,58 @@
         </div>
       </div>
     </div>
+
+    <!-- 今天吃什么 / 约会去哪 转盘弹窗 -->
+    <div class="modal-mask" id="wheelModal" style="display: none">
+      <div class="modal-card wheel-modal-card">
+        <div class="modal-head">
+          <span class="music-title" id="wheelModalTitle"
+            >🎡 选择困难症救星</span
+          >
+          <button class="music-close" id="closeWheelBtn">✕</button>
+        </div>
+
+        <div class="wheel-mode-row">
+          <button class="mini-btn wheel-mode-btn active" data-wheel-mode="food">
+            🍚 吃什么
+          </button>
+          <button class="mini-btn wheel-mode-btn" data-wheel-mode="date">
+            📍 去哪玩
+          </button>
+        </div>
+
+        <div class="wheel-stage" id="wheelStage">
+          <div class="wheel-pointer">▼</div>
+          <div class="wheel-disc" id="wheelDisc">
+            <canvas id="wheelCanvas"></canvas>
+          </div>
+          <button class="wheel-hub" id="wheelHubBtn" aria-label="开始转盘">
+            💗
+          </button>
+        </div>
+
+        <div class="wheel-result" id="wheelResult">
+          点下面按钮，让命运选一个 ✨
+        </div>
+        <button class="btn wheel-spin-btn" id="wheelSpinBtn">开始转</button>
+
+        <div class="wheel-editor">
+          <div class="hint" style="margin-bottom: 6px">
+            当前选项（至少保留 2 个，最多 12 个）
+          </div>
+          <div class="wheel-tags" id="wheelTags"></div>
+          <div class="row" style="margin-top: 8px">
+            <input
+              id="wheelOptionInput"
+              placeholder="添加一个选项…"
+              maxlength="12"
+            />
+            <button class="btn btn-ghost" id="wheelAddOptionBtn">添加</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- 4. 同步顺序加载 JS，保证 config → utils → index -->
     <script>
       (function () {

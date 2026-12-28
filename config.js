@@ -236,3 +236,52 @@ const MOOD_OPTIONS = [
 function getMoodOption(key){
   return MOOD_OPTIONS.find(m => m.key === key) || null;
 }
+
+/* 11. 主题 / 氛围配置 */
+const THEMES = [
+  {
+    key: 'sweet',
+    name: '粉紫甜心',
+    emoji: '🌸',
+    preview: 'linear-gradient(135deg,#ff8ab3,#a06bff)'
+  },
+  {
+    key: 'cream',
+    name: '奶油暖阳',
+    emoji: '☀️',
+    preview: 'linear-gradient(135deg,#ffb066,#ff6b8b)'
+  },
+  {
+    key: 'mint',
+    name: '薄荷微光',
+    emoji: '🍃',
+    preview: 'linear-gradient(135deg,#45d6b8,#7c8cff)'
+  },
+  {
+    key: 'night',
+    name: '静谧星空',
+    emoji: '🌙',
+    preview: 'linear-gradient(135deg,#3b3268,#b388ff)'
+  }
+];
+
+/* 12. 今天吃什么 / 约会去哪转盘 */
+const WHEEL_MODES = {
+  food: {
+    key: 'food',
+    label: '今天吃什么',
+    emoji: '🍚',
+    defaults: [
+      '火锅', '烤肉', '日料', '麻辣烫', '汉堡', '披萨',
+      '炒菜', '面条', '饺子', '泰餐', '奶茶+小吃', '姐姐做/乖乖做'
+    ]
+  },
+  date: {
+    key: 'date',
+    label: '约会去哪',
+    emoji: '📍',
+    defaults: [
+      '看电视', '打本', '打麻将', '唱歌', '在家打游戏', '一起做饭', '接龙'
+    ]
+  }
+};

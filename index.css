@@ -1754,3 +1754,575 @@ details.backup-card[open] summary::before{
   .mood-btn{ padding: 8px 2px; font-size: 10px; }
   .mood-btn .m-emoji{ font-size: 18px; }
 }
+
+/* ================= 顶部栏适配多按钮 & 主题面板 ================= */
+.topbar{
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.theme-trigger,
+.music-trigger,
+.who-badge,
+.who-btn{
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.theme-panel{
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 250px;
+  z-index: 60;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(255,255,255,.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,.95);
+  box-shadow: 0 12px 30px rgba(140,100,160,.22);
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+.theme-panel.open{ display: flex; }
+
+.theme-grid{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.theme-option{
+  border: 1px solid rgba(180,150,190,.28);
+  background: rgba(255,255,255,.84);
+  border-radius: 14px;
+  padding: 10px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #5a4a62;
+  font-size: 12px;
+  font-weight: 800;
+  transition: transform .12s ease, box-shadow .2s ease;
+}
+.theme-option:active{ transform: scale(.95); }
+.theme-option.active{
+  border-color: #ff6b9d;
+  box-shadow: 0 6px 16px rgba(255,107,157,.25);
+  background: #fff;
+}
+
+.theme-swatch{
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.65);
+}
+
+/* ================= 主题 2：奶油暖阳 ================= */
+html[data-theme="cream"]{ background: #fff8ed; }
+html[data-theme="cream"] body{
+  background: linear-gradient(160deg,#fff8ed 0%,#ffeedd 48%,#fdf0f5 100%);
+  color: #4b372c;
+}
+html[data-theme="cream"] .login-gate{
+  background: linear-gradient(160deg,#fff8ed 0%,#ffeedd 48%,#fdf0f5 100%);
+}
+html[data-theme="cream"] .card{
+  background: rgba(255,252,246,.84);
+  border-color: rgba(255,255,255,.95);
+  box-shadow: 0 10px 34px rgba(190,130,90,.15);
+}
+html[data-theme="cream"] .hero::before{
+  background: radial-gradient(circle, rgba(255,176,102,.26), transparent 70%);
+}
+html[data-theme="cream"] .hero::after{
+  background: radial-gradient(circle, rgba(255,107,139,.18), transparent 70%);
+}
+html[data-theme="cream"] .hero-glow{
+  background: radial-gradient(circle, rgba(255,176,102,.38), rgba(255,107,139,.16) 55%, transparent 72%);
+}
+html[data-theme="cream"] .hero .num{
+  background: linear-gradient(135deg,#ff9a62,#ff6b8b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-theme="cream"] .btn,
+html[data-theme="cream"] .music-trigger.playing,
+html[data-theme="cream"] .mood-btn.active,
+html[data-theme="cream"] .ticket-band,
+html[data-theme="cream"] .celebrate-banner{
+  background: linear-gradient(135deg,#ff9a62,#ff6b8b);
+}
+html[data-theme="cream"] .ms-fill,
+html[data-theme="cream"] .ach-fill,
+html[data-theme="cream"] .wish-fill,
+html[data-theme="cream"] .hero-next-fill,
+html[data-theme="cream"] .cal-cell.both{
+  background: linear-gradient(90deg,#ffb066,#ff6b8b);
+}
+html[data-theme="cream"] .title,
+html[data-theme="cream"] .mini-title,
+html[data-theme="cream"] .ms-name,
+html[data-theme="cream"] .ach-title,
+html[data-theme="cream"] .item .name,
+html[data-theme="cream"] .mood-picker-title,
+html[data-theme="cream"] .today-tag,
+html[data-theme="cream"] .cal-title{
+  color: #855f4c;
+}
+html[data-theme="cream"] .hero .label,
+html[data-theme="cream"] .hero .since,
+html[data-theme="cream"] .hero .meet,
+html[data-theme="cream"] .item .sub,
+html[data-theme="cream"] .hint,
+html[data-theme="cream"] .empty,
+html[data-theme="cream"] .ms-sub,
+html[data-theme="cream"] .ach-sub,
+html[data-theme="cream"] .msg .meta,
+html[data-theme="cream"] .wish .wmeta,
+html[data-theme="cream"] .check-box .note,
+html[data-theme="cream"] .mood-current-name{
+  color: #ad9486;
+}
+html[data-theme="cream"] .days,
+html[data-theme="cream"] .ms-right,
+html[data-theme="cream"] .ach-right,
+html[data-theme="cream"] .mood-current-pill,
+html[data-theme="cream"] .hero-next-top span:last-child,
+html[data-theme="cream"] .stat-box .num{
+  color: #e8626c;
+}
+html[data-theme="cream"] .mood-care{
+  background: linear-gradient(135deg,#ffe8d6,#ffe1ea);
+  color: #c9563e;
+}
+html[data-theme="cream"] .wish input[type=checkbox],
+html[data-theme="cream"] .music-volume-wrap input[type=range]{
+  accent-color: #ff8a5c;
+}
+
+/* ================= 主题 3：薄荷微光 ================= */
+html[data-theme="mint"]{ background: #e9fbf5; }
+html[data-theme="mint"] body{
+  background: linear-gradient(160deg,#e9fbf5 0%,#e6f3ff 48%,#f1ecff 100%);
+  color: #243f47;
+}
+html[data-theme="mint"] .login-gate{
+  background: linear-gradient(160deg,#e9fbf5 0%,#e6f3ff 48%,#f1ecff 100%);
+}
+html[data-theme="mint"] .card{
+  background: rgba(248,255,252,.82);
+  border-color: rgba(255,255,255,.95);
+  box-shadow: 0 10px 34px rgba(70,160,150,.14);
+}
+html[data-theme="mint"] .hero::before{
+  background: radial-gradient(circle, rgba(69,214,184,.24), transparent 70%);
+}
+html[data-theme="mint"] .hero::after{
+  background: radial-gradient(circle, rgba(124,140,255,.18), transparent 70%);
+}
+html[data-theme="mint"] .hero-glow{
+  background: radial-gradient(circle, rgba(69,214,184,.36), rgba(124,140,255,.16) 55%, transparent 72%);
+}
+html[data-theme="mint"] .hero .num{
+  background: linear-gradient(135deg,#35d0b2,#5b8cff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-theme="mint"] .btn,
+html[data-theme="mint"] .music-trigger.playing,
+html[data-theme="mint"] .mood-btn.active,
+html[data-theme="mint"] .ticket-band,
+html[data-theme="mint"] .celebrate-banner{
+  background: linear-gradient(135deg,#35d0b2,#5b8cff);
+}
+html[data-theme="mint"] .ms-fill,
+html[data-theme="mint"] .ach-fill,
+html[data-theme="mint"] .wish-fill,
+html[data-theme="mint"] .hero-next-fill,
+html[data-theme="mint"] .cal-cell.both{
+  background: linear-gradient(90deg,#45d6b8,#7c8cff);
+}
+html[data-theme="mint"] .title,
+html[data-theme="mint"] .mini-title,
+html[data-theme="mint"] .ms-name,
+html[data-theme="mint"] .ach-title,
+html[data-theme="mint"] .item .name,
+html[data-theme="mint"] .mood-picker-title,
+html[data-theme="mint"] .today-tag,
+html[data-theme="mint"] .cal-title{
+  color: #496c78;
+}
+html[data-theme="mint"] .hero .label,
+html[data-theme="mint"] .hero .since,
+html[data-theme="mint"] .hero .meet,
+html[data-theme="mint"] .item .sub,
+html[data-theme="mint"] .hint,
+html[data-theme="mint"] .empty,
+html[data-theme="mint"] .ms-sub,
+html[data-theme="mint"] .ach-sub,
+html[data-theme="mint"] .msg .meta,
+html[data-theme="mint"] .wish .wmeta,
+html[data-theme="mint"] .check-box .note,
+html[data-theme="mint"] .mood-current-name{
+  color: #7d9ba5;
+}
+html[data-theme="mint"] .days,
+html[data-theme="mint"] .ms-right,
+html[data-theme="mint"] .ach-right,
+html[data-theme="mint"] .mood-current-pill,
+html[data-theme="mint"] .hero-next-top span:last-child,
+html[data-theme="mint"] .stat-box .num{
+  color: #249f85;
+}
+html[data-theme="mint"] .mood-care{
+  background: linear-gradient(135deg,#dff8f1,#e5ecff);
+  color: #1f8a74;
+}
+html[data-theme="mint"] .wish input[type=checkbox],
+html[data-theme="mint"] .music-volume-wrap input[type=range]{
+  accent-color: #35d0b2;
+}
+
+/* ================= 主题 4：静谧星空（深色） ================= */
+html[data-theme="night"]{ background: #161428; }
+html[data-theme="night"] body{
+  background: linear-gradient(160deg,#161428 0%,#201b39 50%,#2b1f45 100%);
+  color: #f3eeff;
+}
+html[data-theme="night"] .login-gate{
+  background: linear-gradient(160deg,#161428 0%,#201b39 50%,#2b1f45 100%);
+}
+html[data-theme="night"] .card{
+  background: rgba(33,28,58,.78);
+  border-color: rgba(255,255,255,.12);
+  box-shadow: 0 10px 34px rgba(0,0,0,.35);
+}
+html[data-theme="night"] .hero::before{
+  background: radial-gradient(circle, rgba(255,126,179,.22), transparent 70%);
+}
+html[data-theme="night"] .hero::after{
+  background: radial-gradient(circle, rgba(179,136,255,.22), transparent 70%);
+}
+html[data-theme="night"] .hero-glow{
+  background: radial-gradient(circle, rgba(255,126,179,.32), rgba(179,136,255,.18) 55%, transparent 72%);
+}
+html[data-theme="night"] .hero .num{
+  background: linear-gradient(135deg,#ff7eb3,#b388ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-theme="night"] .title,
+html[data-theme="night"] .mini-title,
+html[data-theme="night"] .quote-text,
+html[data-theme="night"] .blindbox-title,
+html[data-theme="night"] .ms-name,
+html[data-theme="night"] .ach-title,
+html[data-theme="night"] .item .name,
+html[data-theme="night"] .msg .text,
+html[data-theme="night"] .wish .wtext,
+html[data-theme="night"] .check-box .state,
+html[data-theme="night"] .today-text,
+html[data-theme="night"] .day-detail .d-row,
+html[data-theme="night"] .cal-title,
+html[data-theme="night"] .cal-cell,
+html[data-theme="night"] .mood-current-pill,
+html[data-theme="night"] .hero-next-top{
+  color: #efe7ff;
+}
+html[data-theme="night"] .hero .label,
+html[data-theme="night"] .hero .since,
+html[data-theme="night"] .hero .meet,
+html[data-theme="night"] .item .sub,
+html[data-theme="night"] .hint,
+html[data-theme="night"] .empty,
+html[data-theme="night"] .ms-sub,
+html[data-theme="night"] .ach-sub,
+html[data-theme="night"] .msg .meta,
+html[data-theme="night"] .wish .wmeta,
+html[data-theme="night"] .check-box .note,
+html[data-theme="night"] .today-tag,
+html[data-theme="night"] .mood-current-name,
+html[data-theme="night"] .mood-empty,
+html[data-theme="night"] .mood-current-none,
+html[data-theme="night"] .cal-week,
+html[data-theme="night"] .day-detail .d-title,
+html[data-theme="night"] .backup-msg,
+html[data-theme="night"] .quote-label{
+  color: #a99bd0;
+}
+html[data-theme="night"] .days,
+html[data-theme="night"] .ms-right,
+html[data-theme="night"] .ach-right,
+html[data-theme="night"] .hero-next-top span:last-child,
+html[data-theme="night"] .stat-box .num{
+  color: #ff8fc2;
+}
+html[data-theme="night"] .item,
+html[data-theme="night"] .ms-achieve,
+html[data-theme="night"] .msg,
+html[data-theme="night"] .wish,
+html[data-theme="night"] .check-box,
+html[data-theme="night"] .stat-box,
+html[data-theme="night"] .mood-current,
+html[data-theme="night"] .day-detail,
+html[data-theme="night"] .cal-cell,
+html[data-theme="night"] .today-status-body,
+html[data-theme="night"] .status-pill.no,
+html[data-theme="night"] .who-badge,
+html[data-theme="night"] .who-btn,
+html[data-theme="night"] .music-trigger,
+html[data-theme="night"] .mini-btn,
+html[data-theme="night"] .quote-btn,
+html[data-theme="night"] .cal-nav,
+html[data-theme="night"] .btn-ghost,
+html[data-theme="night"] .theme-option,
+html[data-theme="night"] .mood-btn{
+  background: rgba(255,255,255,.08);
+  color: #efe7ff;
+  border-color: rgba(255,255,255,.14);
+}
+html[data-theme="night"] .mood-current.is-her,
+html[data-theme="night"] .check-box.done,
+html[data-theme="night"] .ms-achieve.is-hit{
+  background: linear-gradient(135deg, rgba(255,126,179,.18), rgba(179,136,255,.18));
+  border-color: rgba(255,126,179,.35);
+}
+html[data-theme="night"] .cal-cell.both{
+  background: linear-gradient(135deg,#ff7eb3,#b388ff);
+  color: #fff;
+}
+html[data-theme="night"] .cal-cell.half{
+  background: rgba(255,126,179,.22);
+  color: #ff9cc8;
+}
+html[data-theme="night"] .tabs{
+  background: rgba(255,255,255,.08);
+}
+html[data-theme="night"] .tab{
+  color: #b7a8d8;
+}
+html[data-theme="night"] .tab.active{
+  background: rgba(255,255,255,.16);
+  color: #ff9cc8;
+  box-shadow: none;
+}
+html[data-theme="night"] input,
+html[data-theme="night"] textarea{
+  background: rgba(255,255,255,.1);
+  color: #fff;
+  border-color: rgba(255,255,255,.18);
+}
+html[data-theme="night"] input::placeholder,
+html[data-theme="night"] textarea::placeholder{
+  color: #9f92c0;
+}
+html[data-theme="night"] .music-panel,
+html[data-theme="night"] .theme-panel,
+html[data-theme="night"] .modal-card{
+  background: rgba(36,30,62,.96);
+  border-color: rgba(255,255,255,.15);
+  box-shadow: 0 14px 34px rgba(0,0,0,.45);
+}
+html[data-theme="night"] .blindbox-card{
+  background: linear-gradient(135deg, rgba(255,126,179,.16), rgba(179,136,255,.16));
+  border-color: rgba(255,126,179,.35);
+}
+html[data-theme="night"] .mood-care{
+  background: linear-gradient(135deg, rgba(255,126,179,.2), rgba(179,136,255,.2));
+  border-color: rgba(255,126,179,.32);
+  color: #ffb6d6;
+}
+html[data-theme="night"] .mood-btn.active{
+  background: linear-gradient(135deg,#ff7eb3,#b388ff);
+  color: #fff;
+}
+html[data-theme="night"] .btn,
+html[data-theme="night"] .music-trigger.playing,
+html[data-theme="night"] .ticket-band,
+html[data-theme="night"] .celebrate-banner{
+  background: linear-gradient(135deg,#ff7eb3,#b388ff);
+  color: #fff;
+}
+html[data-theme="night"] .wish input[type=checkbox],
+html[data-theme="night"] .music-volume-wrap input[type=range]{
+  accent-color: #ff7eb3;
+}
+
+/* ================= 今天吃什么 / 约会去哪 转盘 ================= */
+.wheel-entry-card{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:15px 18px;
+  background:linear-gradient(135deg,rgba(255,248,230,.92),rgba(255,227,238,.92));
+  border:1px dashed rgba(255,138,179,.45);
+}
+.wheel-entry-actions{
+  display:flex;
+  gap:6px;
+  flex:none;
+}
+.wheel-entry-actions .btn{
+  padding:7px 11px;
+  font-size:12px;
+  border-radius:12px;
+}
+.wheel-modal-card{
+  max-height:90vh;
+  overflow-y:auto;
+  gap:10px;
+}
+.wheel-mode-row{
+  display:flex;
+  gap:8px;
+}
+.wheel-mode-btn{
+  flex:1;
+  text-align:center;
+  padding:7px 8px;
+  font-size:12px;
+}
+.wheel-mode-btn.active{
+  background:linear-gradient(135deg,#ff6b9d,#a06bff);
+  color:#fff;
+  border-color:transparent;
+}
+.wheel-stage{
+  position:relative;
+  width:min(242px,70vw);
+  aspect-ratio:1/1;
+  margin:4px auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.wheel-pointer{
+  position:absolute;
+  top:-4px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:5;
+  font-size:20px;
+  color:#ff4d8d;
+  filter:drop-shadow(0 2px 4px rgba(255,77,141,.35));
+  pointer-events:none;
+}
+.wheel-disc{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  will-change:transform;
+  transform:rotate(0deg);
+  filter:drop-shadow(0 8px 20px rgba(170,130,190,.25));
+}
+#wheelCanvas{
+  width:100%;
+  height:100%;
+  display:block;
+  border-radius:50%;
+}
+.wheel-hub{
+  position:absolute;
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  border:3px solid #fff;
+  background:linear-gradient(135deg,#ff8ab3,#a06bff);
+  color:#fff;
+  font-size:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  z-index:6;
+  box-shadow:0 4px 12px rgba(255,107,157,.35);
+  padding:0;
+}
+.wheel-hub:active{ transform:scale(.94); }
+.wheel-result{
+  text-align:center;
+  font-size:14px;
+  font-weight:800;
+  color:#e0568a;
+  min-height:22px;
+  line-height:1.4;
+  padding:2px 8px;
+}
+.wheel-spin-btn{
+  width:100%;
+  padding:10px 16px;
+}
+.wheel-editor{
+  border-top:1px dashed rgba(180,150,190,.28);
+  padding-top:10px;
+}
+.wheel-tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  max-height:96px;
+  overflow-y:auto;
+  padding:2px;
+}
+.wheel-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:4px 7px 4px 10px;
+  border-radius:999px;
+  background:rgba(255,255,255,.84);
+  border:1px solid rgba(180,150,190,.28);
+  font-size:12px;
+  font-weight:700;
+  color:#6b4d76;
+}
+.wheel-tag button{
+  border:none;
+  background:transparent;
+  color:#c99bb5;
+  cursor:pointer;
+  font-size:13px;
+  padding:0 2px;
+  line-height:1;
+}
+
+/* 转盘主题适配 */
+html[data-theme="cream"] .wheel-entry-card{
+  background:linear-gradient(135deg,rgba(255,244,228,.95),rgba(255,232,236,.95));
+  border-color:rgba(255,138,100,.4);
+}
+html[data-theme="cream"] .wheel-result{ color:#e8626c; }
+html[data-theme="cream"] .wheel-tag{ color:#855f4c; }
+
+html[data-theme="mint"] .wheel-entry-card{
+  background:linear-gradient(135deg,rgba(230,252,246,.95),rgba(232,240,255,.95));
+  border-color:rgba(69,214,184,.4);
+}
+html[data-theme="mint"] .wheel-result{ color:#249f85; }
+html[data-theme="mint"] .wheel-tag{ color:#496c78; }
+
+html[data-theme="night"] .wheel-entry-card{
+  background:linear-gradient(135deg,rgba(255,176,102,.14),rgba(255,126,179,.14));
+  border-color:rgba(255,176,102,.35);
+}
+html[data-theme="night"] .wheel-result{ color:#ffb6d6; }
+html[data-theme="night"] .wheel-tag{
+  background:rgba(255,255,255,.08);
+  border-color:rgba(255,255,255,.16);
+  color:#efe7ff;
+}
+html[data-theme="night"] .wheel-tag button{ color:#ffb6d6; }
+html[data-theme="night"] .wheel-mode-btn.active{
+  background:linear-gradient(135deg,#ff7eb3,#b388ff);
+  color:#fff;
+  border-color:transparent;
+}

@@ -2253,6 +2253,402 @@ function initAllStackCarousels() {
 }
 
 /* -----------------------------------------------------
+   16. 主题 / 氛围切换
+   ----------------------------------------------------- */
+const themeTrigger = document.getElementById('themeTrigger');
+const themePanel = document.getElementById('themePanel');
+const themeClose = document.getElementById('themeClose');
+const themeGrid = document.getElementById('themeGrid');
+
+let currentTheme = localStorage.getItem('couple_theme') || 'sweet';
+
+function applyTheme(key){
+  if(!THEMES.some(t => t.key === key)) key = 'sweet';
+  currentTheme = key;
+  document.documentElement.setAttribute('data-theme', key);
+  localStorage.setItem('couple_theme', key);
+
+  const theme = THEMES.find(t => t.key === key);
+  if(themeTrigger && theme){
+    themeTrigger.textContent = `${theme.emoji} 主题`;
+  }
+
+  renderThemeGrid();
+}
+
+function renderThemeGrid(){
+  if(!themeGrid) return;
+  themeGrid.innerHTML = THEMES.map(t => `
+    <button class="theme-option ${t.key === currentTheme ? 'active' : ''}" data-theme-key="${t.key}">
+      <span class="theme-swatch" style="background:${t.preview}"></span>
+      <span>${t.emoji} ${t.name}</span>
+    </button>
+  `).join('');
+
+  themeGrid.querySelectorAll('.theme-option').forEach(btn => {
+    btn.onclick = () => {
+      applyTheme(btn.dataset.themeKey);
+      setThemePanel(false);
+    };
+  });
+}
+
+function setThemePanel(open){
+  if(!themePanel) return;
+  themePanel.classList.toggle('open', open);
+  if(open){
+    // 打开主题面板时关闭音乐面板
+    const mp = document.getElementById('musicPanel');
+    if(mp) mp.classList.remove('open');
+  }
+}
+
+if(themeTrigger && themePanel){
+  themeTrigger.addEventListener('click', e => {
+    e.stopPropagation();
+    setThemePanel(!themePanel.classList.contains('open'));
+  });
+
+  if(themeClose){
+    themeClose.addEventListener('click', e => {
+      e.stopPropagation();
+      setThemePanel(false);
+    });
+  }
+
+  themePanel.addEventListener('click', e => e.stopPropagation());
+
+  document.addEventListener('click', () => {
+    setThemePanel(false);
+  });
+}
+
+// 打开音乐面板时也关闭主题面板
+if(musicTrigger){
+  musicTrigger.addEventListener('click', () => {
+    setThemePanel(false);
+  }, true);
+}
+
+applyTheme(currentTheme);
+
+
+/* -----------------------------------------------------
+   17. 今天吃什么 / 约会去哪 转盘
+   ----------------------------------------------------- */
+const wheelState = {
+  mode: 'food',
+  optionsByMode: { food: [], date: [] },
+  currentRotation: 0,
+  spinning: false
+};
+const WHEEL_STORAGE_KEY = 'couple_wheel_options_v1';
+const WHEEL_COLORS = [
+  '#ffd6e7', '#ffe8cc', '#e7dcff', '#d4f5e9',
+  '#d6e8ff', '#ffd9d9', '#fff2bf', '#e2f0d9'
+];
+
+function loadWheelOptions(){
+  let saved = null;
+  try{
+    saved = JSON.parse(localStorage.getItem(WHEEL_STORAGE_KEY) || 'null');
+  }catch(e){}
+
+  ['food', 'date'].forEach(mode => {
+    const def = WHEEL_MODES[mode].defaults.slice();
+    const arr = saved && Array.isArray(saved[mode]) ? saved[mode] : null;
+    wheelState.optionsByMode[mode] = (arr && arr.length >= 2)
+      ? arr.slice(0, 12)
+      : def;
+  });
+}
+
+function saveWheelOptions(){
+  try{
+    localStorage.setItem(
+      WHEEL_STORAGE_KEY,
+      JSON.stringify(wheelState.optionsByMode)
+    );
+  }catch(e){}
+}
+
+function getWheelOptions(){
+  return wheelState.optionsByMode[wheelState.mode] || [];
+}
+
+function renderWheelTags(){
+  const box = document.getElementById('wheelTags');
+  if(!box) return;
+
+  const opts = getWheelOptions();
+  box.innerHTML = opts.map((opt, i) => `
+    <span class="wheel-tag">
+      <span>${esc(opt)}</span>
+      <button type="button" data-wheel-del="${i}" title="删除">✕</button>
+    </span>
+  `).join('');
+
+  box.querySelectorAll('[data-wheel-del]').forEach(btn => {
+    btn.onclick = () => {
+      if(wheelState.spinning) return;
+
+      const idx = Number(btn.dataset.wheelDel);
+      const arr = wheelState.optionsByMode[wheelState.mode];
+
+      if(arr.length <= 2){
+        const res = document.getElementById('wheelResult');
+        if(res) res.textContent = '至少保留 2 个选项哦';
+        return;
+      }
+
+      arr.splice(idx, 1);
+      saveWheelOptions();
+      renderWheelTags();
+      renderWheelCanvas();
+    };
+  });
+}
+
+function renderWheelCanvas(){
+  const wrap = document.getElementById('wheelStage');
+  const canvas = document.getElementById('wheelCanvas');
+  if(!wrap || !canvas) return;
+
+  const rect = wrap.getBoundingClientRect();
+  const width = Math.floor(rect.width);
+  const height = Math.floor(rect.height);
+  if(width <= 0 || height <= 0) return;
+
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
+
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const cx = width / 2;
+  const cy = height / 2;
+  const radius = Math.min(cx, cy) - 4;
+
+  ctx.clearRect(0, 0, width, height);
+
+  const opts = getWheelOptions();
+  if(!opts.length) return;
+
+  const slice = (Math.PI * 2) / opts.length;
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius + 2, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+
+  opts.forEach((opt, i) => {
+    const start = -Math.PI / 2 + i * slice;
+    const end = start + slice;
+    const mid = start + slice / 2;
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, radius - 2, start, end);
+    ctx.closePath();
+    ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(mid);
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#4a3a52';
+
+    const label = truncateText(opt, 5);
+    const fontSize = label.length >= 5 ? 11 : 12.5;
+    ctx.font = `700 ${fontSize}px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif`;
+    ctx.fillText(label, radius - 14, 0);
+    ctx.restore();
+  });
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,138,179,.35)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+function updateWheelModeUI(){
+  document.querySelectorAll('.wheel-mode-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.wheelMode === wheelState.mode);
+  });
+
+  const title = document.getElementById('wheelModalTitle');
+  const mode = WHEEL_MODES[wheelState.mode];
+  if(title && mode){
+    title.textContent = `${mode.emoji} ${mode.label}`;
+  }
+
+  const res = document.getElementById('wheelResult');
+  if(res) res.textContent = '点下面按钮，让命运选一个 ✨';
+
+  renderWheelTags();
+  requestAnimationFrame(renderWheelCanvas);
+}
+
+function openWheelModal(mode){
+  const modal = document.getElementById('wheelModal');
+  if(!modal) return;
+
+  if(mode && WHEEL_MODES[mode]) wheelState.mode = mode;
+  modal.style.display = 'flex';
+  updateWheelModeUI();
+}
+
+function closeWheelModal(){
+  const modal = document.getElementById('wheelModal');
+  if(modal) modal.style.display = 'none';
+}
+
+function spinWheel(){
+  if(wheelState.spinning) return;
+
+  const opts = getWheelOptions();
+  const res = document.getElementById('wheelResult');
+
+  if(opts.length < 2){
+    if(res) res.textContent = '至少需要 2 个选项才能转哦';
+    return;
+  }
+
+  const disc = document.getElementById('wheelDisc');
+  const spinBtn = document.getElementById('wheelSpinBtn');
+  if(!disc) return;
+
+  wheelState.spinning = true;
+  if(spinBtn) spinBtn.disabled = true;
+  if(res) res.textContent = '转动中… 🌀';
+
+  const idx = Math.floor(Math.random() * opts.length);
+  const slice = 360 / opts.length;
+  const targetMod = (360 - ((idx + 0.5) * slice) % 360) % 360;
+  const currentMod = ((wheelState.currentRotation % 360) + 360) % 360;
+  const deltaMod = (targetMod - currentMod + 360) % 360;
+  const extraTurns = 5 + Math.floor(Math.random() * 2);
+  const jitter = (Math.random() - 0.5) * slice * 0.5;
+  const nextRotation = wheelState.currentRotation + extraTurns * 360 + deltaMod + jitter;
+
+  disc.style.transition = 'transform 3.6s cubic-bezier(.15,.85,.2,1)';
+  disc.style.transform = `rotate(${nextRotation}deg)`;
+  wheelState.currentRotation = nextRotation;
+
+  let finished = false;
+
+  function finishSpin(){
+    if(finished) return;
+    finished = true;
+
+    wheelState.spinning = false;
+    if(spinBtn) spinBtn.disabled = false;
+
+    const chosen = opts[idx];
+    if(res) res.textContent = `✨ 就决定是：${chosen}！`;
+
+    if(navigator.vibrate){
+      try{ navigator.vibrate([30, 40, 30]); }catch(e){}
+    }
+  }
+
+  const onEnd = (e) => {
+    if(e.target !== disc || e.propertyName !== 'transform') return;
+    disc.removeEventListener('transitionend', onEnd);
+    finishSpin();
+  };
+
+  disc.addEventListener('transitionend', onEnd);
+  setTimeout(finishSpin, 3800);
+}
+
+function addWheelOption(){
+  const input = document.getElementById('wheelOptionInput');
+  const res = document.getElementById('wheelResult');
+  if(!input || wheelState.spinning) return;
+
+  const val = input.value.trim();
+  if(!val) return;
+
+  const arr = wheelState.optionsByMode[wheelState.mode];
+
+  if(arr.includes(val)){
+    if(res) res.textContent = '这个选项已经在转盘里啦';
+    return;
+  }
+
+  if(arr.length >= 12){
+    if(res) res.textContent = '最多放 12 个选项哦';
+    return;
+  }
+
+  arr.push(val);
+  input.value = '';
+  saveWheelOptions();
+  renderWheelTags();
+  renderWheelCanvas();
+}
+
+function initWheelFeature(){
+  loadWheelOptions();
+
+  const foodBtn = document.getElementById('openWheelFoodBtn');
+  const dateBtn = document.getElementById('openWheelDateBtn');
+  const closeBtn = document.getElementById('closeWheelBtn');
+  const modal = document.getElementById('wheelModal');
+  const spinBtn = document.getElementById('wheelSpinBtn');
+  const hubBtn = document.getElementById('wheelHubBtn');
+  const addBtn = document.getElementById('wheelAddOptionBtn');
+  const optInput = document.getElementById('wheelOptionInput');
+
+  if(foodBtn) foodBtn.onclick = () => openWheelModal('food');
+  if(dateBtn) dateBtn.onclick = () => openWheelModal('date');
+  if(closeBtn) closeBtn.onclick = closeWheelModal;
+
+  if(modal){
+    modal.addEventListener('click', e => {
+      if(e.target === modal) closeWheelModal();
+    });
+  }
+
+  if(spinBtn) spinBtn.onclick = spinWheel;
+  if(hubBtn) hubBtn.onclick = spinWheel;
+  if(addBtn) addBtn.onclick = addWheelOption;
+
+  if(optInput){
+    optInput.addEventListener('keydown', e => {
+      if(e.key === 'Enter') addWheelOption();
+    });
+  }
+
+  document.querySelectorAll('.wheel-mode-btn').forEach(btn => {
+    btn.onclick = () => {
+      if(wheelState.spinning) return;
+      wheelState.mode = btn.dataset.wheelMode;
+      updateWheelModeUI();
+    };
+  });
+
+  window.addEventListener('resize', () => {
+    if(modal && modal.style.display === 'flex'){
+      renderWheelCanvas();
+    }
+  });
+}
+
+initWheelFeature();
+
+
+/* -----------------------------------------------------
    14. 启动初始化 & Service Worker
    ----------------------------------------------------- */
 if (LOGGED_IN) {
@@ -2275,3 +2671,4 @@ if ("serviceWorker" in navigator) {
       });
   });
 }
+
