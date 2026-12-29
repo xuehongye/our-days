@@ -149,3 +149,23 @@ function hashDateStr(str){
   }
   return Math.abs(h);
 }
+
+/* 获取在一起 / 认识天数等基础数据 */
+function getCoupleStats(){
+  const today = todayUTC();
+  const [sy, sm, sd] = CONFIG.startDate.split('-').map(Number);
+
+  const rawDays = diffDays(toUTC(CONFIG.startDate), today);
+  const togetherDays = rawDays + (CONFIG.countTodayAsFirstDay ? 1 : 0);
+
+  let meetRaw = null;
+  let meetDays = null;
+
+  if(CONFIG.meetDate){
+    const [my, mm, md] = CONFIG.meetDate.split('-').map(Number);
+    meetRaw = diffDays(toUTC(CONFIG.meetDate), today);
+    meetDays = meetRaw + (CONFIG.countTodayAsFirstDay ? 1 : 0);
+  }
+
+  return { today, sy, sm, sd, rawDays, togetherDays, meetRaw, meetDays };
+}

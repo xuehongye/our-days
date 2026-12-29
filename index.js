@@ -472,6 +472,8 @@ function enterApp(){
   loadCheckins();
   loadMoods();
   loadPokes({ force: true });
+  initTreeFeature();
+  renderTreeHome();
 
   requestAnimationFrame(() => initAllStackCarousels());
 }
@@ -508,6 +510,7 @@ function renderTodayStatus() {
       </span>
     </div>
   `;
+  if(typeof renderTreeHome === 'function') renderTreeHome();
 }
 
 /* -----------------------------------------------------
@@ -2647,6 +2650,226 @@ function initWheelFeature(){
 
 initWheelFeature();
 
+
+/* -----------------------------------------------------
+   18. 情侣养成：恋爱小树 / 恋爱等级
+   ----------------------------------------------------- */
+const TREE_WATER_KEY = 'couple_tree_water';
+
+function getTreeWaterCountToday(){
+  const savedDate = localStorage.getItem('couple_tree_water_date');
+  const savedCount = Number(localStorage.getItem('couple_tree_water_count') || '0');
+  return savedDate === localDateStr() ? savedCount : 0;
+}
+
+function setTreeWaterCountToday(count){
+  localStorage.setItem('couple_tree_water_date', localDateStr());
+  localStorage.setItem('couple_tree_water_count', String(count));
+}
+
+function getTreeGrowthData(){
+  const stats = getCoupleStats();
+  const together = stats.rawDays >= 0 ? stats.togetherDays : 0;
+
+  // 双人打卡天数
+  const byDate = buildByDate(allCheckins || []);
+  let coupleCheckinDays = 0;
+  Object.keys(byDate).forEach(d => {
+    const m = byDate[d];
+    if(m && m['我'] && m['她']) coupleCheckinDays++;
+  });
+
+  const doneWishes = (latestWishes || []).filter(w => w.done).length;
+  const messageCount = (latestMessages || []).length;
+
+  const pokeTotal = (latestPokes || []).length;
+
+  const expTogether = together * 10;
+  const expCheckin = coupleCheckinDays * 15;
+  const expWishes = doneWishes * 25;
+  const expMessages = messageCount * 5;
+  const expPokes = pokeTotal * 2;
+
+  const totalExp =
+    expTogether +
+    expCheckin +
+    expWishes +
+    expMessages +
+    expPokes;
+
+  let currentLevel = TREE_LEVELS[0];
+  let nextLevel = null;
+
+  for(let i = 0; i < TREE_LEVELS.length; i++){
+    if(totalExp >= TREE_LEVELS[i].minExp){
+      currentLevel = TREE_LEVELS[i];
+      nextLevel = TREE_LEVELS[i + 1] || null;
+    }else{
+      break;
+    }
+  }
+
+  let progress = 100;
+  let remainToNext = 0;
+
+  if(nextLevel){
+    const span = nextLevel.minExp - currentLevel.minExp;
+    const done = totalExp - currentLevel.minExp;
+    progress = Math.max(0, Math.min(100, Math.round((done / span) * 100)));
+    remainToNext = Math.max(0, nextLevel.minExp - totalExp);
+  }
+
+  return {
+    totalExp,
+    currentLevel,
+    nextLevel,
+    progress,
+    remainToNext,
+    breakdown: [
+      { label: '在一起天数', value: `${together} 天`, exp: expTogether },
+      { label: '双人打卡天数', value: `${coupleCheckinDays} 天`, exp: expCheckin },
+      { label: '完成心愿', value: `${doneWishes} 个`, exp: expWishes },
+      { label: '留言数量', value: `${messageCount} 条`, exp: expMessages },
+      { label: '戳一戳', value: `${pokeTotal} 次`, exp: expPokes }
+    ]
+  };
+}
+
+function renderTreeHome(){
+  const data = getTreeGrowthData();
+  const emoji = data.currentLevel.emoji;
+  const name = data.currentLevel.name;
+
+  const homeEmoji = document.getElementById('treeHomeEmoji');
+  const homeLevel = document.getElementById('treeHomeLevel');
+  const homeName = document.getElementById('treeHomeName');
+  const homeExp = document.getElementById('treeHomeExp');
+  const homeFill = document.getElementById('treeHomeExpFill');
+
+  if(homeEmoji) homeEmoji.textContent = emoji;
+  if(homeLevel) homeLevel.textContent = `Lv.${data.currentLevel.level}`;
+  if(homeName) homeName.textContent = name;
+  if(homeExp){
+    homeExp.textContent = data.nextLevel
+      ? `成长值 ${data.totalExp} / ${data.nextLevel.minExp}`
+      : `成长值 ${data.totalExp} · 已满级`;
+  }
+  if(homeFill) homeFill.style.width = `${data.progress}%`;
+
+  renderTreeModal(data);
+}
+
+function renderTreeModal(data = getTreeGrowthData()){
+  const modal = document.getElementById('treeModal');
+  if(!modal) return;
+
+  const emojiEl = document.getElementById('treeModalEmoji');
+  const levelEl = document.getElementById('treeModalLevel');
+  const descEl = document.getElementById('treeModalDesc');
+  const expText = document.getElementById('treeModalExpText');
+  const nextText = document.getElementById('treeModalNextText');
+  const fill = document.getElementById('treeModalExpFill');
+  const list = document.getElementById('treeBreakdownList');
+
+  if(emojiEl) emojiEl.textContent = data.currentLevel.emoji;
+  if(levelEl) levelEl.textContent = `Lv.${data.currentLevel.level} · ${data.currentLevel.name}`;
+  if(descEl) descEl.textContent = data.currentLevel.desc;
+
+  if(expText){
+    expText.textContent = data.nextLevel
+      ? `成长值 ${data.totalExp} / ${data.nextLevel.minExp}`
+      : `成长值 ${data.totalExp} · 已满级`;
+  }
+  if(nextText){
+    nextText.textContent = data.nextLevel
+      ? `距离下一阶段还差 ${data.remainToNext}`
+      : '已经长成参天大树啦';
+  }
+  if(fill) fill.style.width = `${data.progress}%`;
+
+  if(list){
+    list.innerHTML = data.breakdown.map(item => `
+      <div class="tree-breakdown-row">
+        <span>${esc(item.label)}（${esc(item.value)}）</span>
+        <span>+${item.exp}</span>
+      </div>
+    `).join('');
+  }
+}
+
+function spawnTreeSparkles(){
+  const box = document.getElementById('treeSparkles');
+  if(!box) return;
+
+  const emojis = ['💧', '✨', '💗', '🌿'];
+  for(let i = 0; i < 5; i++){
+    const span = document.createElement('span');
+    span.className = 'tree-sparkle';
+    span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    span.style.setProperty('--dx', (Math.random() * 54 - 27).toFixed(0) + 'px');
+    span.style.animationDelay = (i * 40) + 'ms';
+    box.appendChild(span);
+    setTimeout(() => span.remove(), 1000);
+  }
+}
+
+function waterTree(){
+  const count = getTreeWaterCountToday();
+  if(count >= 5){
+    // 仍然允许动画，只是不计数；也可以提示
+  }else{
+    setTreeWaterCountToday(count + 1);
+  }
+
+  const avatar = document.getElementById('treeHomeEmoji');
+  if(avatar){
+    avatar.classList.remove('pop');
+    void avatar.offsetWidth;
+    avatar.classList.add('pop');
+  }
+
+  spawnTreeSparkles();
+
+  if(navigator.vibrate){
+    try{ navigator.vibrate(25); }catch(e){}
+  }
+
+  const msg = TREE_WATER_MESSAGES[Math.floor(Math.random() * TREE_WATER_MESSAGES.length)];
+  if(typeof showPokeBubble === 'function'){
+    showPokeBubble(msg);
+  }
+}
+
+function openTreeModal(){
+  const modal = document.getElementById('treeModal');
+  if(!modal) return;
+  renderTreeModal();
+  modal.style.display = 'flex';
+}
+
+function closeTreeModal(){
+  const modal = document.getElementById('treeModal');
+  if(modal) modal.style.display = 'none';
+}
+
+function initTreeFeature(){
+  const waterBtn = document.getElementById('treeWaterBtn');
+  const openBtn = document.getElementById('openTreeModalBtn');
+  const closeBtn = document.getElementById('closeTreeModalBtn');
+  const modal = document.getElementById('treeModal');
+
+  if(waterBtn) waterBtn.onclick = waterTree;
+  if(openBtn) openBtn.onclick = openTreeModal;
+  if(closeBtn) closeBtn.onclick = closeTreeModal;
+
+  if(modal){
+    modal.addEventListener('click', e => {
+      if(e.target === modal) closeTreeModal();
+    });
+  }
+
+  renderTreeHome();
+}
 
 /* -----------------------------------------------------
    14. 启动初始化 & Service Worker

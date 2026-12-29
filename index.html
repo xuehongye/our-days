@@ -286,6 +286,39 @@
         <div class="err" id="moodErr" style="display: none"></div>
       </div>
 
+      <!-- 情侣养成：恋爱小树 -->
+      <div class="card tree-card" id="treeCard">
+        <div class="section-head">
+          <div class="title" style="margin-bottom: 0">🌱 恋爱小树</div>
+          <button class="mini-btn" id="openTreeModalBtn">看成长 ›</button>
+        </div>
+
+        <div class="tree-home-body">
+          <div class="tree-avatar-wrap" id="treeAvatarWrap">
+            <div class="tree-avatar" id="treeHomeEmoji">🌱</div>
+            <div class="tree-sparkles" id="treeSparkles"></div>
+          </div>
+
+          <div class="tree-info">
+            <div class="tree-level-line">
+              <span class="tree-level-badge" id="treeHomeLevel">Lv.1</span>
+              <span class="tree-stage-name" id="treeHomeName">爱的种子</span>
+            </div>
+            <div class="tree-exp-text" id="treeHomeExp">成长值 0 / 100</div>
+            <div class="tree-exp-bar">
+              <div
+                class="tree-exp-fill"
+                id="treeHomeExpFill"
+                style="width: 0%"
+              ></div>
+            </div>
+            <button class="mini-btn tree-water-btn" id="treeWaterBtn">
+              💧 浇浇水
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- 横向滑动：重要日子 -->
       <div class="card section-card">
         <div class="section-head">
@@ -500,6 +533,43 @@
             />
             <button class="btn btn-ghost" id="wheelAddOptionBtn">添加</button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 恋爱小树成长弹窗 -->
+    <div class="modal-mask" id="treeModal" style="display: none">
+      <div class="modal-card tree-modal-card">
+        <div class="modal-head">
+          <span class="music-title">🌳 恋爱小树成长档案</span>
+          <button class="music-close" id="closeTreeModalBtn">✕</button>
+        </div>
+
+        <div class="tree-modal-hero">
+          <div class="tree-avatar big" id="treeModalEmoji">🌱</div>
+          <div class="tree-modal-level" id="treeModalLevel">
+            Lv.1 · 爱的种子
+          </div>
+          <div class="tree-modal-desc" id="treeModalDesc"></div>
+        </div>
+
+        <div class="tree-exp-card">
+          <div class="tree-exp-top">
+            <span id="treeModalExpText">成长值 0 / 100</span>
+            <span id="treeModalNextText">距离下一阶段还差 100</span>
+          </div>
+          <div class="tree-exp-bar big">
+            <div
+              class="tree-exp-fill"
+              id="treeModalExpFill"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+
+        <div class="tree-breakdown">
+          <div class="tree-breakdown-title">成长值来源</div>
+          <div id="treeBreakdownList"></div>
         </div>
       </div>
     </div>
