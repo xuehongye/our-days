@@ -3170,6 +3170,89 @@ function initCouponFeature(){
 }
 
 /* -----------------------------------------------------
+   20. 迷你唱片悬浮 + 情话气泡
+   ----------------------------------------------------- */
+(function initVinylFloater(){
+  const vinylFloat = document.getElementById('vinylFloat');
+  const vinylDiscBtn = document.getElementById('vinylDiscBtn');
+  const vinylBubble = document.getElementById('vinylBubble');
+  const bgMusicEl = document.getElementById('bgMusic');
+  if(!vinylFloat || !vinylDiscBtn || !bgMusicEl) return;
+
+  let bubbleTimer = null;
+  let hideBubbleTimer = null;
+  let bubbleIndex = Math.floor(Math.random() * RECORD_BUBBLES.length);
+
+  function showVinylBubble(text){
+    if(!vinylBubble) return;
+    const msg = text || RECORD_BUBBLES[bubbleIndex % RECORD_BUBBLES.length];
+    bubbleIndex++;
+
+    vinylBubble.textContent = msg;
+    vinylBubble.classList.add('show');
+
+    clearTimeout(hideBubbleTimer);
+    hideBubbleTimer = setTimeout(() => {
+      vinylBubble.classList.remove('show');
+    }, 2800);
+  }
+
+  function syncVinylPlaying(){
+    const playing = !bgMusicEl.paused && !bgMusicEl.ended;
+    vinylFloat.classList.toggle('is-playing', playing);
+
+    if(playing){
+      if(!bubbleTimer){
+        bubbleTimer = setInterval(() => {
+          if(!bgMusicEl.paused){
+            showVinylBubble();
+          }
+        }, 16000);
+      }
+    }else{
+      clearInterval(bubbleTimer);
+      bubbleTimer = null;
+    }
+  }
+
+  // 第一次点击尝试播放，播放中再点则暂停
+  vinylDiscBtn.addEventListener('click', () => {
+    if(bgMusicEl.paused){
+      bgMusicEl.load();
+      bgMusicEl.play().then(() => {
+        syncVinylPlaying();
+        showVinylBubble();
+      }).catch(() => {
+        showVinylBubble('点右上角 🎵 音乐打开声音哦');
+      });
+    }else{
+      bgMusicEl.pause();
+      syncVinylPlaying();
+    }
+  });
+
+  bgMusicEl.addEventListener('play', () => {
+    syncVinylPlaying();
+    showVinylBubble();
+  });
+
+  bgMusicEl.addEventListener('pause', () => {
+    syncVinylPlaying();
+  });
+
+  bgMusicEl.addEventListener('ended', () => {
+    syncVinylPlaying();
+  });
+
+  // 如果切回页面时正在播放，同步一下唱片状态
+  document.addEventListener('visibilitychange', () => {
+    if(!document.hidden) syncVinylPlaying();
+  });
+
+  syncVinylPlaying();
+})();
+
+/* -----------------------------------------------------
    14. 启动初始化 & Service Worker
    ----------------------------------------------------- */
 if (LOGGED_IN) {
