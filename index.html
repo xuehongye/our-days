@@ -239,6 +239,11 @@
             <div class="hero-next-fill" id="heroNextFill"></div>
           </div>
         </div>
+        <div class="hero-poster-row">
+          <button class="mini-btn hero-poster-btn" id="openPosterBtn">
+            📸 生成恋爱海报
+          </button>
+        </div>
       </div>
 
       <!-- Bento 双格：情话 + 戳一戳 -->
@@ -663,6 +668,37 @@
             重新开局
           </button>
         </div>
+      </div>
+    </div>
+
+    <!-- 恋爱海报弹窗 -->
+    <div class="modal-mask" id="posterModal" style="display: none">
+      <div class="modal-card poster-modal-card">
+        <div class="modal-head">
+          <span class="music-title">📸 恋爱海报</span>
+          <button class="music-close" id="closePosterBtn">✕</button>
+        </div>
+
+        <div class="poster-theme-row" id="posterThemeRow"></div>
+
+        <div class="poster-preview-wrap">
+          <img id="posterPreviewImg" alt="恋爱海报" />
+          <canvas id="posterCanvas" style="display: none"></canvas>
+        </div>
+
+        <div class="row" style="margin-top: 2px">
+          <button class="btn" id="posterSaveBtn" style="flex: 1">
+            保存图片
+          </button>
+          <button class="btn btn-ghost" id="posterRefreshBtn" style="flex: 1">
+            重新生成
+          </button>
+        </div>
+
+        <div class="hint" style="text-align: center">
+          生成后可点「保存图片」，也可以直接长按图片保存到相册
+        </div>
+        <div class="err" id="posterErr" style="display: none"></div>
       </div>
     </div>
 

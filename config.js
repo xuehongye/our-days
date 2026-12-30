@@ -529,3 +529,63 @@ const DAILY_FORTUNES = [
     task: '给乖乖剥一个水果或递一杯温水。'
   }
 ];
+
+/* 19. 恋爱海报模板配置 */
+const POSTER_THEMES = [
+  {
+    key: 'sweet',
+    name: '粉紫甜心',
+    emoji: '🌸',
+    bgFrom: '#ffe6ef',
+    bgMid: '#f3e7ff',
+    bgTo: '#e6f0ff',
+    accentFrom: '#ff6b9d',
+    accentTo: '#a06bff',
+    text: '#3d2c3e',
+    sub: '#8a6b95',
+    cardBg: 'rgba(255,255,255,0.72)',
+    cardBorder: 'rgba(255,255,255,0.95)'
+  },
+  {
+    key: 'cream',
+    name: '奶油暖阳',
+    emoji: '☀️',
+    bgFrom: '#fff8ed',
+    bgMid: '#ffeedd',
+    bgTo: '#fdf0f5',
+    accentFrom: '#ff9a62',
+    accentTo: '#ff6b8b',
+    text: '#4b372c',
+    sub: '#855f4c',
+    cardBg: 'rgba(255,252,246,0.85)',
+    cardBorder: 'rgba(255,255,255,0.95)'
+  },
+  {
+    key: 'mint',
+    name: '薄荷微光',
+    emoji: '🍃',
+    bgFrom: '#e9fbf5',
+    bgMid: '#e6f3ff',
+    bgTo: '#f1ecff',
+    accentFrom: '#35d0b2',
+    accentTo: '#5b8cff',
+    text: '#243f47',
+    sub: '#496c78',
+    cardBg: 'rgba(248,255,252,0.82)',
+    cardBorder: 'rgba(255,255,255,0.95)'
+  },
+  {
+    key: 'night',
+    name: '静谧星空',
+    emoji: '🌙',
+    bgFrom: '#161428',
+    bgMid: '#201b39',
+    bgTo: '#2b1f45',
+    accentFrom: '#ff7eb3',
+    accentTo: '#b388ff',
+    text: '#f3eeff',
+    sub: '#a99bd0',
+    cardBg: 'rgba(33,28,58,0.78)',
+    cardBorder: 'rgba(255,255,255,0.14)'
+  }
+];

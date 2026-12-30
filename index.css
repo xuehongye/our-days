@@ -2627,6 +2627,7 @@ html[data-theme="night"] .tree-breakdown-row span:last-child{
   position: relative;
   display: flex;
   align-items: stretch;
+  flex: 0 0 auto;         
   border-radius: 16px;
   background: #fff;
   border: 1px solid rgba(255,255,255,.95);
@@ -3588,4 +3589,86 @@ html[data-theme="night"] .music-track-item.active{
   background: linear-gradient(135deg, rgba(255,126,179,.2), rgba(179,136,255,.2));
   border-color: rgba(255,126,179,.4);
   color: #ff9cc8;
+}
+/* ================= 主舞台海报按钮 ================= */
+.hero-poster-row{
+  position: relative;
+  z-index: 2;
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+}
+.hero-poster-btn{
+  padding: 6px 12px;
+  font-size: 11.5px;
+  background: rgba(255,255,255,.82);
+  color: #8a6b95;
+}
+
+/* ================= 恋爱海报弹窗 ================= */
+.poster-modal-card{
+  max-height: 92vh;
+  overflow-y: auto;
+  gap: 10px;
+}
+
+.poster-theme-row{
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 1px 4px;
+}
+.poster-theme-row::-webkit-scrollbar{ display: none; }
+
+.poster-theme-chip{
+  flex: none;
+  border: 1px solid rgba(180,150,190,.28);
+  background: rgba(255,255,255,.82);
+  color: #5a4a62;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.poster-theme-chip.active{
+  background: linear-gradient(135deg, #ff6b9d, #a06bff);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(255,107,157,.28);
+}
+
+.poster-preview-wrap{
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(255,255,255,.6);
+  border: 1px solid rgba(255,255,255,.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 6px;
+}
+#posterPreviewImg{
+  display: block;
+  width: 100%;
+  max-height: 54vh;
+  object-fit: contain;
+  border-radius: 14px;
+}
+
+/* 夜晚主题适配 */
+html[data-theme="night"] .poster-theme-chip{
+  background: rgba(255,255,255,.08);
+  border-color: rgba(255,255,255,.16);
+  color: #efe7ff;
+}
+html[data-theme="night"] .poster-theme-chip.active{
+  background: linear-gradient(135deg, #ff7eb3, #b388ff);
+  color: #fff;
+}
+html[data-theme="night"] .poster-preview-wrap{
+  background: rgba(255,255,255,.06);
+  border-color: rgba(255,255,255,.14);
 }
