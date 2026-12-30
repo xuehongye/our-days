@@ -247,13 +247,23 @@
         </div>
       </div>
 
-      <!-- 今日盲盒票根 -->
-      <div class="card blindbox-card" id="blindBoxCard">
-        <div class="blindbox-left">
-          <div class="blindbox-title">🎁 今日恋爱盲盒</div>
-          <div class="blindbox-sub" id="blindBoxSub">点击刮开今日小惊喜</div>
+      <!-- 盲盒 + 兑换券 并排 -->
+      <div class="entry-pair-grid">
+        <div class="card blindbox-card compact-entry" id="blindBoxCard">
+          <div class="blindbox-left">
+            <div class="blindbox-title">🎁 恋爱盲盒</div>
+            <div class="blindbox-sub" id="blindBoxSub">点击刮开惊喜</div>
+          </div>
+          <button class="btn" id="openScratchBtn">刮开</button>
         </div>
-        <button class="btn" id="openScratchBtn">去刮开</button>
+
+        <div class="card coupon-entry-card compact-entry" id="couponEntryCard">
+          <div class="blindbox-left">
+            <div class="blindbox-title">🎫 姐姐兑换券</div>
+            <div class="blindbox-sub" id="couponEntrySub">加载中…</div>
+          </div>
+          <button class="btn btn-ghost" id="openCouponBtn">打开</button>
+        </div>
       </div>
 
       <!-- 今天吃什么 / 约会去哪 入口 -->
@@ -534,6 +544,39 @@
             <button class="btn btn-ghost" id="wheelAddOptionBtn">添加</button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- 兑换券弹窗 -->
+    <div class="modal-mask" id="couponModal" style="display: none">
+      <div class="modal-card coupon-modal-card">
+        <div class="modal-head">
+          <span class="music-title">🎫 姐姐的专属兑换券</span>
+          <button class="music-close" id="closeCouponBtn">✕</button>
+        </div>
+
+        <div class="coupon-modal-sub" id="couponModalSub">
+          乖乖使用，姐姐兑现
+        </div>
+
+        <div class="coupon-list" id="couponList"></div>
+
+        <div class="coupon-add-row">
+          <input
+            id="couponTitleInput"
+            maxlength="20"
+            placeholder="添加新券，如：陪看电影一次"
+          />
+          <button class="btn btn-ghost" id="couponAddBtn">添加</button>
+        </div>
+
+        <div class="row" style="margin-top: 2px">
+          <button class="btn btn-ghost" id="couponSeedBtn" style="flex: 1">
+            放入默认券
+          </button>
+        </div>
+
+        <div class="err" id="couponErr" style="display: none"></div>
       </div>
     </div>
 

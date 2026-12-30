@@ -346,3 +346,15 @@ const TREE_WATER_MESSAGES = [
   '小树说：今天也要一直一直在一起哦 💕',
   '阳光正好，小树悄悄长高了一点点 🌱'
 ];
+
+/* 15. 姐姐的专属兑换券 */
+const DEFAULT_COUPONS = [
+  { title: '奶茶券 ×1', emoji: '🧋' },
+  { title: '无条件抱抱一次', emoji: '🫂' },
+  { title: '不生气券 ×1', emoji: '🥺' },
+  { title: '周末约会券', emoji: '🎬' },
+  { title: '姐姐无条件答应一次', emoji: '✨' },
+  { title: '亲亲券 ×3', emoji: '😘' },
+  { title: '甜品券 ×1', emoji: '🍰' },
+  { title: '乖乖点歌券', emoji: '🎵' }
+];

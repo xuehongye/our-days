@@ -474,6 +474,7 @@ function enterApp(){
   loadPokes({ force: true });
   initTreeFeature();
   renderTreeHome();
+  initCouponFeature();
 
   requestAnimationFrame(() => initAllStackCarousels());
 }
@@ -1360,6 +1361,7 @@ document.querySelectorAll(".tab").forEach((btn) => {
 
 function refreshActiveTab() {
   if (!LOGGED_IN || document.hidden) return;
+  if(typeof loadCoupons === 'function') loadCoupons();
   
   loadPokes();
   loadMoods();
@@ -2869,6 +2871,302 @@ function initTreeFeature(){
   }
 
   renderTreeHome();
+}
+
+/* -----------------------------------------------------
+   19. 姐姐的专属兑换券
+   ----------------------------------------------------- */
+let latestCoupons = [];
+let couponPolling = false;
+
+function getCouponStats(list){
+  const arr = list || [];
+  return {
+    total: arr.length,
+    available: arr.filter(c => c.status === 'available').length,
+    pending: arr.filter(c => c.status === 'pending').length,
+    redeemed: arr.filter(c => c.status === 'redeemed').length
+  };
+}
+
+function renderCouponEntry(){
+  const sub = document.getElementById('couponEntrySub');
+  if(!sub) return;
+
+  const s = getCouponStats(latestCoupons);
+  if(!s.total){
+    sub.textContent = '还没有券，点开添加';
+  }else if(s.pending > 0){
+    sub.textContent = `待兑现 ${s.pending} · 可用 ${s.available}`;
+  }else{
+    sub.textContent = `可用 ${s.available} · 已兑现 ${s.redeemed}`;
+  }
+}
+
+function renderCouponList(){
+  const listEl = document.getElementById('couponList');
+  const seedBtn = document.getElementById('couponSeedBtn');
+  const subEl = document.getElementById('couponModalSub');
+  if(!listEl) return;
+
+  const s = getCouponStats(latestCoupons);
+  if(subEl){
+    subEl.textContent = `共 ${s.total} 张 · 可用 ${s.available} · 待兑现 ${s.pending} · 已兑现 ${s.redeemed}`;
+  }
+  if(seedBtn){
+    seedBtn.style.display = latestCoupons.length ? 'none' : 'block';
+  }
+
+  if(!latestCoupons.length){
+    listEl.innerHTML = '<div class="coupon-empty">还没有兑换券，可以点下面“放入默认券”或手动添加 🎫</div>';
+    return;
+  }
+
+  const order = { pending: 0, available: 1, redeemed: 2 };
+  const sorted = [...latestCoupons].sort((a, b) => {
+    const oa = order[a.status] ?? 9;
+    const ob = order[b.status] ?? 9;
+    if(oa !== ob) return oa - ob;
+    const ta = a.created_at ? new Date(a.created_at).getTime() : 0;
+    const tb = b.created_at ? new Date(b.created_at).getTime() : 0;
+    return tb - ta;
+  });
+
+  listEl.innerHTML = sorted.map(c => {
+    const status = c.status || 'available';
+    const statusText = status === 'available' ? '可使用' : status === 'pending' ? '待兑现' : '已兑现';
+
+    let meta = `由 ${esc(roleLabel(c.created_by || '我'))} 放入`;
+    if(status === 'pending' && c.used_at){
+      meta = `乖乖已于 ${fmtDateCN(c.used_at)} 使用，等姐姐兑现`;
+    }else if(status === 'redeemed' && c.redeemed_at){
+      meta = `已于 ${fmtDateCN(c.redeemed_at)} 兑现 ✨`;
+    }
+
+    let actionHtml = '';
+    if(status === 'available'){
+      if(ME === '她'){
+        actionHtml = `<button class="btn" data-coupon-use="${c.id}">立即使用</button>`;
+      }else{
+        actionHtml = `<span class="hint">等乖乖来使用</span>`;
+      }
+    }else if(status === 'pending'){
+      if(ME === '我'){
+        actionHtml = `<button class="btn" data-coupon-redeem="${c.id}">确认兑现</button>`;
+      }else{
+        actionHtml = `<span class="hint">等姐姐兑现中…</span>`;
+      }
+    }else{
+      actionHtml = `<span class="hint">已兑现</span>`;
+    }
+
+    return `
+      <div class="coupon-ticket ${status}" data-coupon-id="${c.id}">
+        <div class="coupon-left">${esc(c.emoji || '🎫')}</div>
+        <div class="coupon-body">
+          <div class="coupon-top">
+            <div class="coupon-title">${esc(c.title)}</div>
+            <span class="coupon-status ${status}">${statusText}</span>
+          </div>
+          <div class="coupon-meta">${meta}</div>
+          <div class="coupon-actions">
+            <div>${actionHtml}</div>
+            <button class="coupon-del" data-coupon-del="${c.id}" title="删除">✕</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  listEl.querySelectorAll('[data-coupon-use]').forEach(btn => {
+    btn.onclick = () => updateCouponStatus(btn.dataset.couponUse, 'pending');
+  });
+
+  listEl.querySelectorAll('[data-coupon-redeem]').forEach(btn => {
+    btn.onclick = () => updateCouponStatus(btn.dataset.couponRedeem, 'redeemed');
+  });
+
+  listEl.querySelectorAll('[data-coupon-del]').forEach(btn => {
+    btn.onclick = () => deleteCoupon(btn.dataset.couponDel);
+  });
+}
+
+async function updateCouponStatus(id, nextStatus){
+  const err = document.getElementById('couponErr');
+  if(err) err.style.display = 'none';
+
+  const body = { status: nextStatus };
+  if(nextStatus === 'pending') body.used_at = new Date().toISOString();
+  if(nextStatus === 'redeemed') body.redeemed_at = new Date().toISOString();
+
+  try{
+    await sb('coupons', {
+      method: 'PATCH',
+      query: `?id=eq.${id}`,
+      body,
+      prefer: 'return=minimal'
+    });
+
+    if(navigator.vibrate){
+      try{ navigator.vibrate(25); }catch(e){}
+    }
+
+    await loadCoupons({ force: true });
+  }catch(e){
+    if(err){
+      err.style.display = 'block';
+      err.textContent = '操作失败：' + e.message;
+    }
+  }
+}
+
+async function deleteCoupon(id){
+  const err = document.getElementById('couponErr');
+  if(err) err.style.display = 'none';
+
+  try{
+    await sb('coupons', {
+      method: 'DELETE',
+      query: `?id=eq.${id}`,
+      prefer: 'return=minimal'
+    });
+    await loadCoupons({ force: true });
+  }catch(e){
+    if(err){
+      err.style.display = 'block';
+      err.textContent = '删除失败：' + e.message;
+    }
+  }
+}
+
+async function addCoupon(){
+  const input = document.getElementById('couponTitleInput');
+  const err = document.getElementById('couponErr');
+  if(!input) return;
+
+  const title = input.value.trim();
+  if(!title) return;
+
+  if(err) err.style.display = 'none';
+
+  try{
+    await sb('coupons', {
+      method: 'POST',
+      body: {
+        title,
+        emoji: '🎫',
+        status: 'available',
+        created_by: ME
+      },
+      prefer: 'return=minimal'
+    });
+    input.value = '';
+    await loadCoupons({ force: true });
+  }catch(e){
+    if(err){
+      err.style.display = 'block';
+      err.textContent = '添加失败：' + e.message;
+    }
+  }
+}
+
+async function seedDefaultCoupons(){
+  const err = document.getElementById('couponErr');
+  if(err) err.style.display = 'none';
+
+  if(latestCoupons.length){
+    if(err){
+      err.style.display = 'block';
+      err.textContent = '已经有券啦，不需要再放入默认券';
+    }
+    return;
+  }
+
+  try{
+    await Promise.all(DEFAULT_COUPONS.map(item => sb('coupons', {
+      method: 'POST',
+      body: {
+        title: item.title,
+        emoji: item.emoji,
+        status: 'available',
+        created_by: '我'
+      },
+      prefer: 'return=minimal'
+    })));
+    await loadCoupons({ force: true });
+  }catch(e){
+    if(err){
+      err.style.display = 'block';
+      err.textContent = '放入默认券失败：' + e.message;
+    }
+  }
+}
+
+let couponLastSyncAt = 0;
+
+async function loadCoupons({ force = false } = {}){
+  if(!LOGGED_IN || couponPolling) return;
+
+  const now = Date.now();
+  if(!force && now - couponLastSyncAt < 1500) return;
+  couponLastSyncAt = now;
+  couponPolling = true;
+
+  try{
+    const data = await sb('coupons', { query: '?select=*&order=created_at.desc' });
+    latestCoupons = data || [];
+    renderCouponEntry();
+    renderCouponList();
+  }catch(e){
+    const err = document.getElementById('couponErr');
+    if(err){
+      err.style.display = 'block';
+      err.textContent = '加载兑换券失败：' + e.message;
+    }
+    renderCouponEntry();
+  }finally{
+    couponPolling = false;
+  }
+}
+
+function openCouponModal(){
+  const modal = document.getElementById('couponModal');
+  if(!modal) return;
+  modal.style.display = 'flex';
+  loadCoupons({ force: true });
+}
+
+function closeCouponModal(){
+  const modal = document.getElementById('couponModal');
+  if(modal) modal.style.display = 'none';
+}
+
+function initCouponFeature(){
+  const openBtn = document.getElementById('openCouponBtn');
+  const closeBtn = document.getElementById('closeCouponBtn');
+  const addBtn = document.getElementById('couponAddBtn');
+  const seedBtn = document.getElementById('couponSeedBtn');
+  const titleInput = document.getElementById('couponTitleInput');
+  const modal = document.getElementById('couponModal');
+
+  if(openBtn) openBtn.onclick = openCouponModal;
+  if(closeBtn) closeBtn.onclick = closeCouponModal;
+  if(addBtn) addBtn.onclick = addCoupon;
+  if(seedBtn) seedBtn.onclick = seedDefaultCoupons;
+
+  if(titleInput){
+    titleInput.addEventListener('keydown', e => {
+      if(e.key === 'Enter') addCoupon();
+    });
+  }
+
+  if(modal){
+    modal.addEventListener('click', e => {
+      if(e.target === modal) closeCouponModal();
+    });
+  }
+
+  loadCoupons({ force: true });
 }
 
 /* -----------------------------------------------------
