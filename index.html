@@ -283,6 +283,19 @@
           </div>
           <button class="btn btn-ghost" id="openMatchBtn">开始玩</button>
         </div>
+
+        <div
+          class="card fortune-entry-card compact-entry"
+          id="fortuneEntryCard"
+        >
+          <div class="blindbox-left">
+            <div class="blindbox-title">🎐 今日恋爱签</div>
+            <div class="blindbox-sub" id="fortuneEntrySub">
+              今日签已备好 · 点击抽签
+            </div>
+          </div>
+          <button class="btn btn-ghost" id="openFortuneBtn">抽一签</button>
+        </div>
       </div>
 
       <!-- 今日心情 / 经期关怀 -->
@@ -638,6 +651,70 @@
           <button class="btn" id="matchRestartBtn" style="flex: 1">
             重新开局
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 每日恋爱抽签弹窗 -->
+    <div class="modal-mask" id="fortuneModal" style="display: none">
+      <div class="modal-card fortune-modal-card">
+        <div class="modal-head">
+          <span class="music-title">🎐 今日恋爱抽签</span>
+          <button class="music-close" id="closeFortuneBtn">✕</button>
+        </div>
+
+        <div class="fortune-stage">
+          <!-- 竹筒 -->
+          <div class="fortune-tube-wrap" id="fortuneTubeWrap">
+            <div class="fortune-tube" id="fortuneTube">
+              <div class="fortune-sticks">
+                <span></span><span></span><span></span><span></span
+                ><span></span>
+              </div>
+              <div class="fortune-tube-body">💗</div>
+              <div class="fortune-tube-base"></div>
+            </div>
+            <div class="fortune-tube-tip">点击竹筒摇一摇</div>
+          </div>
+
+          <!-- 签文结果 -->
+          <div
+            class="fortune-result-card"
+            id="fortuneResultCard"
+            style="display: none"
+          >
+            <div class="fortune-tier" id="fortuneTier"></div>
+            <div class="fortune-poem" id="fortunePoem"></div>
+            <div class="fortune-grid-kv">
+              <div class="fkv-row">
+                <span class="kv-tag good">宜</span>
+                <span id="fortuneGood"></span>
+              </div>
+              <div class="fkv-row">
+                <span class="kv-tag bad">忌</span>
+                <span id="fortuneBad"></span>
+              </div>
+              <div class="fkv-row">
+                <span class="kv-tag">幸运色</span>
+                <span id="fortuneColor"></span>
+              </div>
+              <div class="fkv-row">
+                <span class="kv-tag">幸运数</span>
+                <span id="fortuneNum"></span>
+              </div>
+            </div>
+            <div class="fortune-task">
+              <span class="task-label">💌 今日小任务</span>
+              <span id="fortuneTask"></span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn" id="fortuneDrawBtn" style="width: 100%">
+          摇一摇求签
+        </button>
+        <div class="hint" style="text-align: center">
+          每天一签，姐姐和乖乖看到的是同一签哦
         </div>
       </div>
     </div>

@@ -3212,3 +3212,283 @@ html[data-theme="night"] .match-entry-card{
   .match-front .m-emoji{ font-size: 20px; }
   .match-front .m-label{ font-size: 8.5px; }
 }
+/* ================= 今日恋爱签入口 ================= */
+.fortune-entry-card{
+  grid-column: span 2;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: auto;
+  padding: 13px 16px;
+  background: linear-gradient(135deg, rgba(255,244,248,.94), rgba(242,236,255,.94));
+  border: 1px dashed rgba(180,140,255,.45);
+}
+.fortune-entry-card .blindbox-left{
+  min-width: 0;
+  flex: 1;
+}
+.fortune-entry-card .blindbox-sub{
+  white-space: normal;
+}
+.fortune-entry-card .btn{
+  width: auto;
+  padding: 7px 14px;
+  font-size: 12px;
+  flex: none;
+}
+
+/* ================= 每日恋爱抽签弹窗 ================= */
+.fortune-modal-card{
+  max-height: 90vh;
+  overflow-y: auto;
+  gap: 12px;
+}
+
+.fortune-stage{
+  min-height: 210px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 0;
+}
+
+/* 竹筒 */
+.fortune-tube-wrap{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.fortune-tube-wrap.hidden{
+  display: none;
+}
+.fortune-tube{
+  position: relative;
+  width: 86px;
+  height: 118px;
+  cursor: pointer;
+  transform-origin: 50% 90%;
+}
+.fortune-tube.shaking{
+  animation: tubeShake .58s ease;
+}
+@keyframes tubeShake{
+  0%{ transform: rotate(0deg); }
+  18%{ transform: rotate(-13deg); }
+  36%{ transform: rotate(11deg); }
+  54%{ transform: rotate(-8deg); }
+  72%{ transform: rotate(6deg); }
+  100%{ transform: rotate(0deg); }
+}
+.fortune-sticks{
+  position: absolute;
+  left: 50%;
+  bottom: 78px;
+  transform: translateX(-50%);
+  width: 62px;
+  height: 44px;
+  pointer-events: none;
+}
+.fortune-sticks span{
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 7px;
+  height: 38px;
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(180deg, #fff 0%, #ffe3ee 100%);
+  border: 1px solid rgba(255,138,179,.55);
+  transform-origin: bottom center;
+  box-shadow: 0 2px 4px rgba(170,130,180,.15);
+}
+.fortune-sticks span:nth-child(1){ transform: translateX(-50%) rotate(-16deg); height: 34px; }
+.fortune-sticks span:nth-child(2){ transform: translateX(-50%) rotate(-8deg); height: 40px; }
+.fortune-sticks span:nth-child(3){ transform: translateX(-50%) rotate(0deg); height: 44px; }
+.fortune-sticks span:nth-child(4){ transform: translateX(-50%) rotate(9deg); height: 39px; }
+.fortune-sticks span:nth-child(5){ transform: translateX(-50%) rotate(17deg); height: 33px; }
+
+.fortune-tube-body{
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  width: 66px;
+  height: 82px;
+  border-radius: 14px 14px 18px 18px;
+  background: linear-gradient(90deg, #f6b9d2 0%, #ffe6f0 45%, #f1a9c8 100%);
+  border: 1px solid rgba(255,255,255,.85);
+  box-shadow: 0 10px 22px rgba(170,130,180,.22), inset 0 -8px 12px rgba(200,120,160,.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(200,80,130,.25);
+}
+.fortune-tube-body::before{
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  right: 6px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(160, 95, 130, .22);
+}
+.fortune-tube-base{
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  transform: translateX(-50%);
+  width: 72px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(200, 140, 175, .28);
+  filter: blur(2px);
+}
+.fortune-tube-tip{
+  font-size: 12px;
+  color: #a89ab0;
+  font-weight: 700;
+}
+
+/* 签文结果 */
+.fortune-result-card{
+  width: 100%;
+  padding: 14px 15px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #fff, #fff5fa);
+  border: 1px solid rgba(255,255,255,.98);
+  box-shadow: 0 10px 26px rgba(170,130,180,.18);
+  animation: fortuneReveal .45s cubic-bezier(.2,.8,.25,1);
+}
+@keyframes fortuneReveal{
+  from{ opacity: 0; transform: translateY(10px) scale(.95); }
+  to{ opacity: 1; transform: translateY(0) scale(1); }
+}
+.fortune-tier{
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, #ff7eb3, #a06bff);
+  box-shadow: 0 4px 12px rgba(255,107,157,.28);
+}
+.fortune-poem{
+  margin: 10px 0 12px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #4a3a52;
+  line-height: 1.5;
+}
+.fortune-grid-kv{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.fkv-row{
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  color: #5a4a62;
+  line-height: 1.45;
+}
+.kv-tag{
+  flex: none;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(160,107,255,.14);
+  color: #8a5bd6;
+  white-space: nowrap;
+}
+.kv-tag.good{
+  background: rgba(47,158,99,.14);
+  color: #2f9e63;
+}
+.kv-tag.bad{
+  background: rgba(224,86,138,.14);
+  color: #e0568a;
+}
+.fortune-task{
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255,227,238,.62);
+  border: 1px dashed rgba(255,107,157,.35);
+  font-size: 12.5px;
+  color: #c94a7c;
+  line-height: 1.55;
+  font-weight: 700;
+}
+.fortune-task .task-label{
+  display: block;
+  font-size: 11px;
+  color: #a08aa8;
+  margin-bottom: 3px;
+}
+
+/* 主题适配 */
+html[data-theme="cream"] .fortune-entry-card{
+  background: linear-gradient(135deg, rgba(255,244,228,.95), rgba(255,232,236,.95));
+  border-color: rgba(255,138,100,.4);
+}
+html[data-theme="cream"] .fortune-tube-body{
+  background: linear-gradient(90deg, #ffb78a, #ffe4d2 48%, #ff9f74);
+}
+html[data-theme="cream"] .fortune-tier{
+  background: linear-gradient(135deg,#ff9a62,#ff6b8b);
+}
+html[data-theme="cream"] .fortune-poem{ color: #855f4c; }
+html[data-theme="cream"] .fortune-task{
+  background: rgba(255,232,214,.7);
+  border-color: rgba(255,138,100,.35);
+  color: #c9563e;
+}
+
+html[data-theme="mint"] .fortune-entry-card{
+  background: linear-gradient(135deg, rgba(230,252,246,.95), rgba(232,240,255,.95));
+  border-color: rgba(69,214,184,.4);
+}
+html[data-theme="mint"] .fortune-tube-body{
+  background: linear-gradient(90deg, #6fdcc6, #e2fbf4 48%, #5cc9b3);
+}
+html[data-theme="mint"] .fortune-tier{
+  background: linear-gradient(135deg,#35d0b2,#5b8cff);
+}
+html[data-theme="mint"] .fortune-poem{ color: #496c78; }
+html[data-theme="mint"] .fortune-task{
+  background: rgba(223,248,241,.75);
+  border-color: rgba(69,214,184,.35);
+  color: #1f8a74;
+}
+
+html[data-theme="night"] .fortune-entry-card{
+  background: linear-gradient(135deg, rgba(255,126,179,.14), rgba(179,136,255,.14));
+  border-color: rgba(255,126,179,.35);
+}
+html[data-theme="night"] .fortune-tube-body{
+  background: linear-gradient(90deg, #8f5aa8, #d8a6ff 48%, #7c4b97);
+}
+html[data-theme="night"] .fortune-sticks span{
+  background: linear-gradient(180deg, #fff, #e7d8ff);
+  border-color: rgba(255,126,179,.55);
+}
+html[data-theme="night"] .fortune-result-card{
+  background: linear-gradient(160deg, rgba(42,35,72,.96), rgba(48,36,82,.96));
+  border-color: rgba(255,255,255,.14);
+  box-shadow: 0 12px 28px rgba(0,0,0,.38);
+}
+html[data-theme="night"] .fortune-poem{ color: #efe7ff; }
+html[data-theme="night"] .fkv-row{ color: #d6c8f5; }
+html[data-theme="night"] .fortune-task{
+  background: rgba(255,126,179,.16);
+  border-color: rgba(255,126,179,.35);
+  color: #ffb6d6;
+}
+html[data-theme="night"] .fortune-task .task-label{ color: #b7a8d8; }

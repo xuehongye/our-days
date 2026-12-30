@@ -477,6 +477,7 @@ function enterApp(){
   initCouponFeature();
 
   if(typeof initMatchFeature === 'function') initMatchFeature();
+  if(typeof renderFortuneEntry === 'function') renderFortuneEntry();
 
   requestAnimationFrame(() => initAllStackCarousels());
 }
@@ -3492,6 +3493,153 @@ function initCouponFeature(){
   }
 
   window.initMatchFeature = initMatchFeature;
+})();
+
+/* -----------------------------------------------------
+   22. 每日恋爱抽签 / 今日运势签
+   ----------------------------------------------------- */
+(function initFortuneModule(){
+  const FORTUNE_DATE_KEY = 'couple_fortune_date';
+
+  const modal = document.getElementById('fortuneModal');
+  const openBtn = document.getElementById('openFortuneBtn');
+  const closeBtn = document.getElementById('closeFortuneBtn');
+  const drawBtn = document.getElementById('fortuneDrawBtn');
+  const tubeWrap = document.getElementById('fortuneTubeWrap');
+  const tube = document.getElementById('fortuneTube');
+  const resultCard = document.getElementById('fortuneResultCard');
+  const entrySub = document.getElementById('fortuneEntrySub');
+
+  let drawing = false;
+
+  function getTodayFortune(){
+    const dateStr = localDateStr();
+    const seed = hashDateStr(dateStr + '|' + CONFIG.startDate);
+    return DAILY_FORTUNES[seed % DAILY_FORTUNES.length];
+  }
+
+  function isFortuneDrawnToday(){
+    return localStorage.getItem(FORTUNE_DATE_KEY) === localDateStr();
+  }
+
+  function markFortuneDrawnToday(){
+    localStorage.setItem(FORTUNE_DATE_KEY, localDateStr());
+  }
+
+  function renderFortuneResult(){
+    const f = getTodayFortune();
+    if(!f) return;
+
+    const tier = document.getElementById('fortuneTier');
+    const poem = document.getElementById('fortunePoem');
+    const good = document.getElementById('fortuneGood');
+    const bad = document.getElementById('fortuneBad');
+    const color = document.getElementById('fortuneColor');
+    const num = document.getElementById('fortuneNum');
+    const task = document.getElementById('fortuneTask');
+
+    if(tier) tier.textContent = f.tier;
+    if(poem) poem.textContent = `“${f.poem}”`;
+    if(good) good.textContent = f.good;
+    if(bad) bad.textContent = f.bad;
+    if(color) color.textContent = f.color;
+    if(num) num.textContent = f.num;
+    if(task) task.textContent = f.task;
+
+    if(tubeWrap) tubeWrap.classList.add('hidden');
+    if(resultCard){
+      resultCard.style.display = 'block';
+      resultCard.style.animation = 'none';
+      void resultCard.offsetWidth;
+      resultCard.style.animation = '';
+    }
+  }
+
+  function updateFortuneEntry(){
+    if(!entrySub) return;
+    if(isFortuneDrawnToday()){
+      const f = getTodayFortune();
+      entrySub.textContent = f ? `今日已抽：${f.tier} · 点击查看` : '今日已抽签';
+    }else{
+      entrySub.textContent = '今日签已备好 · 点击抽签';
+    }
+  }
+
+  function showTubeStage(){
+    if(tubeWrap) tubeWrap.classList.remove('hidden');
+    if(resultCard) resultCard.style.display = 'none';
+    if(drawBtn) drawBtn.textContent = '摇一摇求签';
+  }
+
+  function showResultStage(){
+    renderFortuneResult();
+    if(drawBtn) drawBtn.textContent = '今日已抽 · 再摇一次';
+  }
+
+  function shakeAndDraw(){
+    if(drawing) return;
+    drawing = true;
+    if(drawBtn) drawBtn.disabled = true;
+
+    if(tubeWrap) tubeWrap.classList.remove('hidden');
+    if(resultCard) resultCard.style.display = 'none';
+    if(drawBtn) drawBtn.textContent = '摇签中…';
+
+    if(tube){
+      tube.classList.remove('shaking');
+      void tube.offsetWidth;
+      tube.classList.add('shaking');
+    }
+
+    if(navigator.vibrate){
+      try{ navigator.vibrate([20, 40, 20]); }catch(e){}
+    }
+
+    setTimeout(() => {
+      markFortuneDrawnToday();
+      renderFortuneResult();
+      updateFortuneEntry();
+      if(drawBtn){
+        drawBtn.disabled = false;
+        drawBtn.textContent = '今日已抽 · 再摇一次';
+      }
+      drawing = false;
+    }, 620);
+  }
+
+  function openFortuneModal(){
+    if(!modal) return;
+    modal.style.display = 'flex';
+
+    if(isFortuneDrawnToday()){
+      showResultStage();
+    }else{
+      showTubeStage();
+    }
+  }
+
+  function closeFortuneModal(){
+    if(!modal) return;
+    modal.style.display = 'none';
+  }
+
+  if(openBtn) openBtn.onclick = openFortuneModal;
+  if(closeBtn) closeBtn.onclick = closeFortuneModal;
+  if(drawBtn) drawBtn.onclick = shakeAndDraw;
+  if(tube){
+    tube.onclick = () => {
+      if(!drawing) shakeAndDraw();
+    };
+  }
+
+  if(modal){
+    modal.addEventListener('click', e => {
+      if(e.target === modal) closeFortuneModal();
+    });
+  }
+
+  window.renderFortuneEntry = updateFortuneEntry;
+  updateFortuneEntry();
 })();
 
 /* -----------------------------------------------------
