@@ -59,8 +59,33 @@ const MEET_MILESTONES = [
 ];
 const STREAK_MILESTONES = [7, 14, 21, 30, 50, 66, 99, 100, 131, 200, 365];
 
-/* 5. 背景音乐 */
-const MUSIC_URL = './music.mp3';
+/* 5. 背景音乐播放列表（多首） */
+const MUSIC_PLAYLIST = [
+  {
+    id: 'world',
+    title: '世界正中',
+    artist: '陈粒',
+    short: '正中',
+    url: './music/world.mp3'
+  },
+  {
+    id: 'meet',
+    title: '遇见你的时候所有星星都落到我头上',
+    artist: '高姗',
+    short: '遇见',
+    url: './music/meet.mp3'
+  },
+  {
+    id: 'now',
+    title: '现在现在',
+    artist: '麻园诗人',
+    short: '现在',
+    url: './music/now.mp3'
+  }
+];
+
+// 兼容旧引用
+const MUSIC_URL = MUSIC_PLAYLIST[0].url;
 
 /* 6. 每日情话 */
 const QUOTES = [

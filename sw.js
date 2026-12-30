@@ -10,7 +10,7 @@ const CORE_ASSETS = [
   './index.js',
   './manifest.json',
   './icon.svg',
-  './music.mp3'
+  './music/world.mp3'
 ];
 
 self.addEventListener('install', event => {

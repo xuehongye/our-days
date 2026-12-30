@@ -3492,3 +3492,100 @@ html[data-theme="night"] .fortune-task{
   color: #ffb6d6;
 }
 html[data-theme="night"] .fortune-task .task-label{ color: #b7a8d8; }
+
+/* ================= 多歌曲播放面板 ================= */
+.music-controls-3{
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr;
+  gap: 6px;
+}
+.music-controls-3 .mini-btn{
+  text-align: center;
+  padding: 7px 4px;
+  font-size: 12px;
+}
+
+.music-mode-row{
+  display: flex;
+  gap: 8px;
+}
+.music-mode-row .mini-btn{
+  flex: 1;
+  text-align: center;
+  padding: 6px 6px;
+  font-size: 11px;
+}
+
+.music-playlist{
+  max-height: 132px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 2px 0;
+}
+.music-playlist-empty{
+  font-size: 11px;
+  color: #a89ab0;
+  text-align: center;
+  padding: 4px 0;
+}
+
+.music-track-item{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  border: 1px solid rgba(180,150,190,.22);
+  background: rgba(255,255,255,.72);
+  border-radius: 11px;
+  padding: 7px 9px;
+  cursor: pointer;
+  font-size: 12px;
+  color: #5a4a62;
+  text-align: left;
+}
+.music-track-item .track-main{
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.music-track-item .track-artist{
+  font-size: 10px;
+  color: #a89ab0;
+  margin-left: 4px;
+}
+.music-track-item .track-state{
+  flex: none;
+  font-size: 11px;
+  color: #a89ab0;
+}
+.music-track-item.active{
+  border-color: rgba(255,107,157,.45);
+  background: linear-gradient(135deg, rgba(255,227,238,.8), rgba(239,225,255,.8));
+  color: #e0568a;
+  font-weight: 800;
+}
+.music-track-item.active .track-state{
+  color: #e0568a;
+}
+
+/* 夜晚主题适配 */
+html[data-theme="night"] .music-track-item{
+  background: rgba(255,255,255,.08);
+  border-color: rgba(255,255,255,.14);
+  color: #efe7ff;
+}
+html[data-theme="night"] .music-track-item .track-artist,
+html[data-theme="night"] .music-track-item .track-state,
+html[data-theme="night"] .music-playlist-empty{
+  color: #a99bd0;
+}
+html[data-theme="night"] .music-track-item.active{
+  background: linear-gradient(135deg, rgba(255,126,179,.2), rgba(179,136,255,.2));
+  border-color: rgba(255,126,179,.4);
+  color: #ff9cc8;
+}

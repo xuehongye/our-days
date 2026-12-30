@@ -1383,108 +1383,7 @@ document.addEventListener("visibilitychange", () => {
 });
 setInterval(refreshActiveTab, 15000);
 
-/* -----------------------------------------------------
-   11. 右上角背景音乐
-   ----------------------------------------------------- */
-const musicTrigger = document.getElementById("musicTrigger");
-const musicPanel = document.getElementById("musicPanel");
-const musicClose = document.getElementById("musicClose");
-const bgMusic = document.getElementById("bgMusic");
-const playBtn = document.getElementById("musicPlayBtn");
-const pauseBtn = document.getElementById("musicPauseBtn");
-const volumeSlider = document.getElementById("musicVolume");
-const musicStatus = document.getElementById("musicStatus");
 
-if (bgMusic) {
-  bgMusic.src = MUSIC_URL;
-  bgMusic.preload = "metadata";
-
-  if (musicStatus) {
-    musicStatus.textContent = "正在加载音频…";
-
-    bgMusic.addEventListener("loadedmetadata", () => {
-      musicStatus.textContent = "音频已就绪，点击播放";
-    });
-
-    bgMusic.addEventListener("canplay", () => {
-      musicStatus.textContent = "音频已就绪，点击播放";
-    });
-
-    bgMusic.addEventListener("error", () => {
-      const code = bgMusic.error ? bgMusic.error.code : "未知";
-      musicStatus.textContent = `音频加载失败（code ${code}），检查路径或文件`;
-    });
-  }
-}
-
-if (musicTrigger && musicPanel && bgMusic) {
-  const savedVol = localStorage.getItem("couple_music_vol");
-  if (savedVol !== null && volumeSlider) {
-    volumeSlider.value = savedVol;
-  }
-  bgMusic.volume = volumeSlider ? Number(volumeSlider.value) : 0.5;
-
-  function setMusicPanel(open) {
-    musicPanel.classList.toggle("open", open);
-  }
-
-  musicTrigger.addEventListener("click", (e) => {
-    e.stopPropagation();
-    setMusicPanel(!musicPanel.classList.contains("open"));
-  });
-
-  if (musicClose) {
-    musicClose.addEventListener("click", (e) => {
-      e.stopPropagation();
-      setMusicPanel(false);
-    });
-  }
-
-  musicPanel.addEventListener("click", (e) => e.stopPropagation());
-  document.addEventListener("click", () => setMusicPanel(false));
-
-  if (volumeSlider) {
-    volumeSlider.addEventListener("input", (e) => {
-      bgMusic.volume = Number(e.target.value);
-      localStorage.setItem("couple_music_vol", e.target.value);
-    });
-  }
-
-  bgMusic.addEventListener("play", () => {
-    musicTrigger.classList.add("playing");
-    musicTrigger.textContent = "🎵 播放中";
-    if (musicStatus) musicStatus.textContent = "正在播放";
-  });
-
-  bgMusic.addEventListener("pause", () => {
-    musicTrigger.classList.remove("playing");
-    musicTrigger.textContent = "🎵 音乐";
-    if (musicStatus) musicStatus.textContent = "已暂停";
-  });
-
-  if (playBtn) {
-    playBtn.addEventListener("click", () => {
-      bgMusic.load();
-      bgMusic
-        .play()
-        .then(() => {
-          if (musicStatus) musicStatus.textContent = "正在播放";
-        })
-        .catch((err) => {
-          console.warn("播放失败:", err);
-          if (musicStatus) {
-            musicStatus.textContent = `播放失败：${err.message || "浏览器限制或音频无法访问"}`;
-          }
-        });
-    });
-  }
-
-  if (pauseBtn) {
-    pauseBtn.addEventListener("click", () => {
-      bgMusic.pause();
-    });
-  }
-}
 
 /* -----------------------------------------------------
    12. 每日恋爱刮刮乐 + 戳一戳
@@ -3171,88 +3070,325 @@ function initCouponFeature(){
 
   loadCoupons({ force: true });
 }
-
 /* -----------------------------------------------------
-   20. 迷你唱片悬浮 + 情话气泡
+   音乐播放列表 + 右下角迷你唱片
    ----------------------------------------------------- */
-(function initVinylFloater(){
+(function initMusicAndVinyl(){
+  const STORAGE_TRACK = 'couple_music_track';
+  const STORAGE_MODE = 'couple_music_mode';
+  const STORAGE_VOL = 'couple_music_vol';
+
+  const MODE_LABELS = {
+    list: '🔁 列表循环',
+    single: '🔂 单曲循环',
+    shuffle: '🔀 随机播放'
+  };
+  const MODE_ORDER = ['list', 'single', 'shuffle'];
+
+  const playlist = Array.isArray(MUSIC_PLAYLIST) && MUSIC_PLAYLIST.length
+    ? MUSIC_PLAYLIST
+    : [{ id: 'default', title: '世界正中', artist: '陈粒', short: '正中', url: MUSIC_URL || './music.mp3' }];
+
+  let trackIndex = Number(localStorage.getItem(STORAGE_TRACK) || 0);
+  if(!Number.isFinite(trackIndex) || trackIndex < 0 || trackIndex >= playlist.length){
+    trackIndex = 0;
+  }
+
+  let playMode = localStorage.getItem(STORAGE_MODE) || 'list';
+  if(!MODE_ORDER.includes(playMode)) playMode = 'list';
+
+  const musicTrigger = document.getElementById('musicTrigger');
+  const musicPanel = document.getElementById('musicPanel');
+  const musicClose = document.getElementById('musicClose');
+  const musicTitle = document.getElementById('musicTitle');
+  const musicPlaylistEl = document.getElementById('musicPlaylist');
+  const musicStatus = document.getElementById('musicStatus');
+  const musicPlayBtn = document.getElementById('musicPlayBtn');
+  const musicPauseBtn = document.getElementById('musicPauseBtn');
+  const musicPrevBtn = document.getElementById('musicPrevBtn');
+  const musicNextBtn = document.getElementById('musicNextBtn');
+  const musicModeBtn = document.getElementById('musicModeBtn');
+  const volumeSlider = document.getElementById('musicVolume');
+  const bgMusic = document.getElementById('bgMusic');
+
   const vinylFloat = document.getElementById('vinylFloat');
   const vinylDiscBtn = document.getElementById('vinylDiscBtn');
   const vinylBubble = document.getElementById('vinylBubble');
-  const bgMusicEl = document.getElementById('bgMusic');
-  if(!vinylFloat || !vinylDiscBtn || !bgMusicEl) return;
+  const vinylLabel = document.getElementById('vinylLabel');
+
+  if(!bgMusic){
+    return;
+  }
 
   let bubbleTimer = null;
   let hideBubbleTimer = null;
   let bubbleIndex = Math.floor(Math.random() * RECORD_BUBBLES.length);
 
+  function getCurrentTrack(){
+    return playlist[trackIndex] || playlist[0];
+  }
+
+  function updateMusicTitle(){
+    const t = getCurrentTrack();
+    if(musicTitle){
+      musicTitle.textContent = `${t.emoji || '🎵'} ${t.title} - ${t.artist}`;
+    }
+    if(vinylLabel){
+      vinylLabel.textContent = t.short || t.title.slice(0, 2);
+    }
+    if(musicModeBtn){
+      musicModeBtn.textContent = MODE_LABELS[playMode] || MODE_LABELS.list;
+    }
+    document.title = `我们在一起 · ${t.title}`;
+  }
+
+  function renderPlaylistUI(){
+    if(!musicPlaylistEl) return;
+
+    musicPlaylistEl.innerHTML = playlist.map((t, idx) => {
+      const active = idx === trackIndex;
+      const state = active
+        ? (bgMusic.paused ? '已选中' : '播放中')
+        : '';
+      return `
+        <button class="music-track-item ${active ? 'active' : ''}" data-track-index="${idx}" type="button">
+          <span class="track-main">
+            ${t.emoji || '🎵'} ${esc(t.title)}
+            <span class="track-artist">- ${esc(t.artist || '')}</span>
+          </span>
+          <span class="track-state">${state}</span>
+        </button>
+      `;
+    }).join('');
+
+    musicPlaylistEl.querySelectorAll('[data-track-index]').forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.trackIndex);
+        if(idx === trackIndex){
+          togglePlay();
+        }else{
+          loadTrack(idx, true);
+        }
+      };
+    });
+  }
+
+  function updatePlayButtons(){
+    const playing = !bgMusic.paused && !bgMusic.ended;
+    if(musicPlayBtn){
+      musicPlayBtn.textContent = playing ? '⏸ 暂停' : '▶ 播放';
+    }
+    if(musicTrigger){
+      musicTrigger.classList.toggle('playing', playing);
+      musicTrigger.textContent = playing ? '🎵 播放中' : '🎵 音乐';
+    }
+    if(vinylFloat){
+      vinylFloat.classList.toggle('is-playing', playing);
+    }
+    renderPlaylistUI();
+  }
+
+  function updateStatusText(text){
+    if(musicStatus) musicStatus.textContent = text;
+  }
+
   function showVinylBubble(text){
     if(!vinylBubble) return;
     const msg = text || RECORD_BUBBLES[bubbleIndex % RECORD_BUBBLES.length];
     bubbleIndex++;
-
     vinylBubble.textContent = msg;
     vinylBubble.classList.add('show');
-
     clearTimeout(hideBubbleTimer);
     hideBubbleTimer = setTimeout(() => {
       vinylBubble.classList.remove('show');
     }, 2800);
   }
 
-  function syncVinylPlaying(){
-    const playing = !bgMusicEl.paused && !bgMusicEl.ended;
-    vinylFloat.classList.toggle('is-playing', playing);
-
-    if(playing){
-      if(!bubbleTimer){
-        bubbleTimer = setInterval(() => {
-          if(!bgMusicEl.paused){
-            showVinylBubble();
-          }
-        }, 16000);
+  function startBubbleLoop(){
+    if(!vinylFloat) return;
+    if(bubbleTimer) return;
+    bubbleTimer = setInterval(() => {
+      if(!bgMusic.paused && !bgMusic.ended){
+        showVinylBubble();
       }
+    }, 16000);
+  }
+
+  function stopBubbleLoop(){
+    clearInterval(bubbleTimer);
+    bubbleTimer = null;
+  }
+
+  function syncVinylState(){
+    const playing = !bgMusic.paused && !bgMusic.ended;
+    if(vinylFloat) vinylFloat.classList.toggle('is-playing', playing);
+    if(playing) startBubbleLoop();
+    else stopBubbleLoop();
+  }
+
+  function loadTrack(index, autoPlay = false){
+    if(!playlist.length) return;
+    if(index < 0) index = playlist.length - 1;
+    if(index >= playlist.length) index = 0;
+
+    trackIndex = index;
+    localStorage.setItem(STORAGE_TRACK, String(trackIndex));
+
+    const t = getCurrentTrack();
+    bgMusic.src = t.url;
+    bgMusic.loop = false;
+    bgMusic.load();
+
+    updateMusicTitle();
+    renderPlaylistUI();
+    updateStatusText('正在加载音频…');
+
+    if(autoPlay){
+      bgMusic.play().then(() => {
+        updatePlayButtons();
+        updateStatusText('正在播放');
+      }).catch(() => {
+        updatePlayButtons();
+        updateStatusText('点击播放继续 🎵');
+      });
     }else{
-      clearInterval(bubbleTimer);
-      bubbleTimer = null;
+      updatePlayButtons();
     }
   }
 
-  // 第一次点击尝试播放，播放中再点则暂停
-  vinylDiscBtn.addEventListener('click', () => {
-    if(bgMusicEl.paused){
-      bgMusicEl.load();
-      bgMusicEl.play().then(() => {
-        syncVinylPlaying();
-        showVinylBubble();
-      }).catch(() => {
-        showVinylBubble('点右上角 🎵 音乐打开声音哦');
+  function togglePlay(){
+    if(bgMusic.paused){
+      if(!bgMusic.src){
+        loadTrack(trackIndex, false);
+      }
+      bgMusic.play().then(() => {
+        updatePlayButtons();
+        updateStatusText('正在播放');
+      }).catch(err => {
+        updateStatusText(`播放失败：${err.message || '点击再试'}`);
       });
     }else{
-      bgMusicEl.pause();
-      syncVinylPlaying();
+      bgMusic.pause();
     }
-  });
+  }
 
-  bgMusicEl.addEventListener('play', () => {
-    syncVinylPlaying();
+  function nextTrack(autoPlay = true){
+    if(playMode === 'shuffle' && playlist.length > 1){
+      let next = trackIndex;
+      while(next === trackIndex) next = Math.floor(Math.random() * playlist.length);
+      loadTrack(next, autoPlay);
+    }else{
+      loadTrack((trackIndex + 1) % playlist.length, autoPlay);
+    }
+  }
+
+  function prevTrack(autoPlay = true){
+    loadTrack((trackIndex - 1 + playlist.length) % playlist.length, autoPlay);
+  }
+
+  // 初始化音量
+  const savedVol = localStorage.getItem(STORAGE_VOL);
+  if(savedVol !== null && volumeSlider) volumeSlider.value = savedVol;
+  bgMusic.volume = volumeSlider ? Number(volumeSlider.value) : 0.5;
+
+  // 初始化第一首（或上次记住的曲目），但不自动播放
+  loadTrack(trackIndex, false);
+  updateMusicTitle();
+  updatePlayButtons();
+
+  // 事件绑定
+  if(musicTrigger && musicPanel){
+    musicTrigger.addEventListener('click', e => {
+      e.stopPropagation();
+      musicPanel.classList.toggle('open');
+      if(musicPanel.classList.contains('open')){
+        const tp = document.getElementById('themePanel');
+        if(tp) tp.classList.remove('open');
+      }
+    });
+  }
+
+  if(musicClose){
+    musicClose.addEventListener('click', e => {
+      e.stopPropagation();
+      if(musicPanel) musicPanel.classList.remove('open');
+    });
+  }
+
+  if(musicPanel){
+    musicPanel.addEventListener('click', e => e.stopPropagation());
+    document.addEventListener('click', () => musicPanel.classList.remove('open'));
+  }
+
+  if(musicPlayBtn) musicPlayBtn.onclick = togglePlay;
+  if(musicPauseBtn) musicPauseBtn.onclick = () => bgMusic.pause();
+  if(musicPrevBtn) musicPrevBtn.onclick = () => prevTrack(true);
+  if(musicNextBtn) musicNextBtn.onclick = () => nextTrack(true);
+
+  if(musicModeBtn){
+    musicModeBtn.onclick = () => {
+      const i = MODE_ORDER.indexOf(playMode);
+      playMode = MODE_ORDER[(i + 1) % MODE_ORDER.length];
+      localStorage.setItem(STORAGE_MODE, playMode);
+      updateMusicTitle();
+      updateStatusText(`已切换：${MODE_LABELS[playMode]}`);
+    };
+  }
+
+  if(volumeSlider){
+    volumeSlider.addEventListener('input', e => {
+      bgMusic.volume = Number(e.target.value);
+      localStorage.setItem(STORAGE_VOL, e.target.value);
+    });
+  }
+
+  bgMusic.addEventListener('play', () => {
+    updatePlayButtons();
+    updateStatusText('正在播放');
+    syncVinylState();
     showVinylBubble();
   });
 
-  bgMusicEl.addEventListener('pause', () => {
-    syncVinylPlaying();
+  bgMusic.addEventListener('pause', () => {
+    updatePlayButtons();
+    updateStatusText('已暂停');
+    syncVinylState();
   });
 
-  bgMusicEl.addEventListener('ended', () => {
-    syncVinylPlaying();
+  bgMusic.addEventListener('ended', () => {
+    if(playMode === 'single'){
+      bgMusic.currentTime = 0;
+      bgMusic.play().catch(() => {});
+    }else{
+      nextTrack(true);
+    }
   });
 
-  // 如果切回页面时正在播放，同步一下唱片状态
+  bgMusic.addEventListener('error', () => {
+    const t = getCurrentTrack();
+    updatePlayButtons();
+    updateStatusText(`音频加载失败：${t.url}，检查文件是否上传`);
+    syncVinylState();
+  });
+
+  // 右下角唱片点击：播放中则暂停，暂停则播当前
+  if(vinylDiscBtn){
+    vinylDiscBtn.addEventListener('click', () => {
+      if(bgMusic.paused){
+        togglePlay();
+        showVinylBubble();
+      }else{
+        bgMusic.pause();
+      }
+    });
+  }
+
+  // 切回页面同步状态
   document.addEventListener('visibilitychange', () => {
-    if(!document.hidden) syncVinylPlaying();
+    if(!document.hidden) syncVinylState();
   });
 
-  syncVinylPlaying();
+  syncVinylState();
 })();
 
 /* -----------------------------------------------------

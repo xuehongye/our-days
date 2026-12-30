@@ -138,16 +138,24 @@
         <span class="who-badge" id="whoBadge">当前：姐姐</span>
         <button class="who-btn" id="logoutBtn">退出</button>
 
-        <!-- 音乐面板保持原样 -->
+        <!-- 音乐面板 -->
         <div class="music-panel" id="musicPanel">
           <div class="music-panel-head">
-            <span class="music-title">🎵 世界正中 - 陈粒</span>
+            <span class="music-title" id="musicTitle">🎵 世界正中 - 陈粒</span>
             <button class="music-close" id="musicClose" title="收起">✕</button>
           </div>
-          <div class="music-controls">
-            <button class="mini-btn" id="musicPlayBtn">播放</button>
-            <button class="mini-btn" id="musicPauseBtn">暂停</button>
+
+          <div class="music-controls music-controls-3">
+            <button class="mini-btn" id="musicPrevBtn">⏮</button>
+            <button class="mini-btn" id="musicPlayBtn">▶ 播放</button>
+            <button class="mini-btn" id="musicNextBtn">⏭</button>
           </div>
+
+          <div class="music-mode-row">
+            <button class="mini-btn" id="musicModeBtn">🔁 列表循环</button>
+            <button class="mini-btn" id="musicPauseBtn">⏸ 暂停</button>
+          </div>
+
           <div class="music-volume-wrap">
             <span>音量</span>
             <input
@@ -159,8 +167,11 @@
               value="0.5"
             />
           </div>
+
+          <div class="music-playlist" id="musicPlaylist"></div>
+
           <div class="music-status" id="musicStatus">正在加载音频…</div>
-          <audio id="bgMusic" loop preload="metadata"></audio>
+          <audio id="bgMusic" preload="metadata"></audio>
         </div>
 
         <!-- 新增主题面板 -->
@@ -578,7 +589,7 @@
       >
         <span class="vinyl-disc" id="vinylDisc">
           <span class="vinyl-groove"></span>
-          <span class="vinyl-label">正中</span>
+          <span class="vinyl-label" id="vinylLabel">正中</span>
           <span class="vinyl-hole"></span>
         </span>
         <span class="vinyl-arm"></span>
