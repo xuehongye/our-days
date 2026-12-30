@@ -312,6 +312,15 @@
           </div>
           <button class="btn btn-ghost" id="openFortuneBtn">抽一签</button>
         </div>
+        <div class="card letter-entry-card compact-entry" id="letterEntryCard">
+          <div class="blindbox-left">
+            <div class="blindbox-title">💌 时间胶囊</div>
+            <div class="blindbox-sub" id="letterEntrySub">
+              给未来的信 · 点击查看
+            </div>
+          </div>
+          <button class="btn btn-ghost" id="openLetterBtn">打开</button>
+        </div>
       </div>
 
       <!-- 今日心情 / 经期关怀 -->
@@ -800,6 +809,47 @@
           <div class="tree-breakdown-title">成长值来源</div>
           <div id="treeBreakdownList"></div>
         </div>
+      </div>
+    </div>
+
+    <!-- 时间胶囊 / 给未来的信 -->
+    <div class="modal-mask" id="letterModal" style="display: none">
+      <div class="modal-card letter-modal-card">
+        <div class="modal-head">
+          <span class="music-title">💌 时间胶囊 · 给未来的信</span>
+          <button class="music-close" id="closeLetterBtn">✕</button>
+        </div>
+
+        <div class="letter-toolbar">
+          <span class="hint" id="letterModalSub">写一封只能在未来拆开的信</span>
+          <button class="mini-btn" id="toggleWriteLetterBtn">✍️ 写信</button>
+        </div>
+
+        <!-- 写信表单 -->
+        <div class="letter-form" id="letterForm" style="display: none">
+          <input
+            id="letterTitleInput"
+            maxlength="24"
+            placeholder="信的主题，如：给一周年后的乖乖"
+          />
+
+          <div class="letter-date-row">
+            <input type="date" id="letterDateInput" />
+          </div>
+
+          <div class="letter-quick-row" id="letterQuickRow"></div>
+
+          <textarea
+            id="letterContentInput"
+            placeholder="写下想对未来的对方说的话…"
+          ></textarea>
+          <button class="btn" id="letterSubmitBtn" style="width: 100%">
+            封存这封信 ✨
+          </button>
+        </div>
+
+        <div class="letter-list" id="letterList"></div>
+        <div class="err" id="letterErr" style="display: none"></div>
       </div>
     </div>
 

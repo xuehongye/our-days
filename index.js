@@ -448,6 +448,7 @@ document.getElementById("logoutBtn").onclick = () => {
   loginPass.value = "";
   loginErr.style.display = "none";
   resetPokeState();
+  if(typeof resetLetterStateOnSwitch === 'function') resetLetterStateOnSwitch();
   showGate();
 };
 
@@ -478,6 +479,8 @@ function enterApp() {
 
   if (typeof initMatchFeature === "function") initMatchFeature();
   if (typeof renderFortuneEntry === "function") renderFortuneEntry();
+  if (typeof resetLetterStateOnSwitch === "function") resetLetterStateOnSwitch();
+  if (typeof initLetterFeature === "function") initLetterFeature();
 
   requestAnimationFrame(() => initAllStackCarousels());
 }
@@ -1365,6 +1368,7 @@ document.querySelectorAll(".tab").forEach((btn) => {
 function refreshActiveTab() {
   if (!LOGGED_IN || document.hidden) return;
   if (typeof loadCoupons === "function") loadCoupons();
+    if(typeof loadLetters === 'function') loadLetters();
 
   loadPokes();
   loadMoods();
@@ -4291,6 +4295,405 @@ function initCouponFeature() {
     attributes: true,
     attributeFilter: ["data-theme"],
   });
+})();
+
+/* -----------------------------------------------------
+   24. 时间胶囊 / 给未来的信
+   ----------------------------------------------------- */
+(function initLetterModule() {
+  let latestLetters = [];
+  let letterReqSeq = 0;
+  let letterLastSyncAt = 0;
+  let openedLetterIds = new Set();
+  let letterWriting = false;
+
+  const modal = document.getElementById("letterModal");
+  const openBtn = document.getElementById("openLetterBtn");
+  const closeBtn = document.getElementById("closeLetterBtn");
+  const toggleWriteBtn = document.getElementById("toggleWriteLetterBtn");
+  const formEl = document.getElementById("letterForm");
+  const titleInput = document.getElementById("letterTitleInput");
+  const dateInput = document.getElementById("letterDateInput");
+  const quickRow = document.getElementById("letterQuickRow");
+  const contentInput = document.getElementById("letterContentInput");
+  const submitBtn = document.getElementById("letterSubmitBtn");
+  const listEl = document.getElementById("letterList");
+  const errEl = document.getElementById("letterErr");
+  const entrySub = document.getElementById("letterEntrySub");
+  const modalSub = document.getElementById("letterModalSub");
+
+  if (!listEl) return;
+
+  function setErr(msg) {
+    if (!errEl) return;
+    if (!msg) {
+      errEl.style.display = "none";
+      errEl.textContent = "";
+    } else {
+      errEl.style.display = "block";
+      errEl.textContent = msg;
+    }
+  }
+
+  function getDaysRemaining(unlockDateStr) {
+    return diffDays(todayUTC(), toUTC(unlockDateStr));
+  }
+
+  function isUnlocked(letter) {
+    return getDaysRemaining(letter.unlock_date) <= 0;
+  }
+
+  function getDefaultUnlockDate(days = 30) {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return localDateStr(d);
+  }
+
+  function setUnlockDateByDays(days) {
+    if (dateInput) dateInput.value = getDefaultUnlockDate(days);
+  }
+
+  function setUnlockDateAnniversary() {
+    const stats = getCoupleStats();
+    const now = new Date();
+    const y = now.getFullYear();
+    const startY = stats.sy;
+    const targetY = y >= startY ? y : startY;
+    const m = stats.sm;
+    const d = stats.sd;
+    const candidate = new Date(targetY, m - 1, d);
+    if (candidate <= now) candidate.setFullYear(targetY + 1);
+    if (dateInput) dateInput.value = localDateStr(candidate);
+  }
+
+  function resetLetterForm() {
+    if (titleInput) titleInput.value = "";
+    if (contentInput) contentInput.value = "";
+    if (dateInput) dateInput.value = getDefaultUnlockDate(30);
+    letterWriting = false;
+    if (formEl) formEl.style.display = "none";
+    if (toggleWriteBtn) toggleWriteBtn.textContent = "✍️ 写信";
+    setErr("");
+  }
+
+  function renderQuickButtons() {
+    if (!quickRow) return;
+    quickRow.innerHTML = LETTER_QUICK_BUTTONS.map(
+      (btn, idx) => `
+      <button type="button" class="mini-btn" data-letter-quick="${idx}">${esc(btn.label)}</button>
+    `,
+    ).join("");
+
+    quickRow.querySelectorAll("[data-letter-quick]").forEach((el) => {
+      el.onclick = () => {
+        const idx = Number(el.dataset.letterQuick);
+        const cfg = LETTER_QUICK_BUTTONS[idx];
+        if (!cfg) return;
+        if (cfg.special === "anniversary") {
+          setUnlockDateAnniversary();
+        } else {
+          setUnlockDateByDays(cfg.days);
+        }
+      };
+    });
+  }
+
+  function updateLetterEntry() {
+    if (!entrySub) return;
+    const locked = latestLetters.filter((l) => !isUnlocked(l)).length;
+    const unlocked = latestLetters.filter((l) => isUnlocked(l)).length;
+
+    if (!latestLetters.length) {
+      entrySub.textContent = "还没有信，写一封给未来吧";
+    } else if (locked > 0) {
+      entrySub.textContent = `锁着 ${locked} 封 · 已解锁 ${unlocked} 封`;
+    } else {
+      entrySub.textContent = `已解锁 ${unlocked} 封 · 点击查看`;
+    }
+  }
+
+  function renderLetterList() {
+    if (!listEl) return;
+
+    if (modalSub) {
+      const locked = latestLetters.filter((l) => !isUnlocked(l)).length;
+      const unlocked = latestLetters.filter((l) => isUnlocked(l)).length;
+      modalSub.textContent = `共 ${latestLetters.length} 封 · 锁着 ${locked} 封 · 已解锁 ${unlocked} 封`;
+    }
+
+    if (!latestLetters.length) {
+      listEl.innerHTML =
+        '<div class="letter-empty">还没有信，点右上角「✍️ 写信」封存一封给未来的信吧 💌</div>';
+      return;
+    }
+
+    const lockedList = latestLetters
+      .filter((l) => !isUnlocked(l))
+      .sort((a, b) => toUTC(a.unlock_date) - toUTC(b.unlock_date));
+
+    const unlockedList = latestLetters
+      .filter((l) => isUnlocked(l))
+      .sort((a, b) => toUTC(b.unlock_date) - toUTC(a.unlock_date));
+
+    const sorted = [...lockedList, ...unlockedList];
+
+    listEl.innerHTML = sorted
+      .map((l) => {
+        const unlocked = isUnlocked(l);
+        const remain = getDaysRemaining(l.unlock_date);
+        const authorLabel = roleLabel(l.author);
+        const isOpenedNow = openedLetterIds.has(l.id) || !!l.opened_at;
+
+        if (!unlocked) {
+          const tip =
+            LETTER_LOCK_TIPS[
+              Math.abs(hashDateStr(String(l.id) + l.unlock_date)) %
+                LETTER_LOCK_TIPS.length
+            ];
+          return `
+          <div class="letter-item locked" data-letter-id="${l.id}">
+            <div class="letter-head">
+              <div class="letter-from">
+                <span class="l-icon">🔒</span>
+                <span>来自${esc(authorLabel)}的信</span>
+              </div>
+              <span class="letter-badge">还有 ${remain} 天</span>
+            </div>
+            <div class="letter-sub">将于 ${esc(l.unlock_date)} 解锁 · ${esc(tip)}</div>
+          </div>
+        `;
+        }
+
+        const badgeText = isOpenedNow ? "已读" : "已解锁";
+        const badgeCls = isOpenedNow ? "read" : "unlocked";
+        const icon = isOpenedNow ? "📖" : "✉️";
+
+        let paperHtml = "";
+        if (openedLetterIds.has(l.id)) {
+          paperHtml = `
+          <div class="letter-paper">
+            <div class="letter-paper-title">${esc(l.title || "给未来的信")}</div>
+            <div class="letter-paper-content">${esc(l.content)}</div>
+            <div class="letter-paper-foot">
+              —— ${esc(authorLabel)}<br>
+              封存于 ${fmtDateCN(l.created_at)} · 解锁于 ${esc(l.unlock_date)}
+            </div>
+          </div>
+        `;
+        }
+
+        return `
+        <div class="letter-item ${openedLetterIds.has(l.id) ? "opened" : ""}" data-letter-id="${l.id}">
+          <div class="letter-head">
+            <div class="letter-from">
+              <span class="l-icon">${icon}</span>
+              <span>来自${esc(authorLabel)} · ${esc(l.title || "给未来的信")}</span>
+            </div>
+            <span class="letter-badge ${badgeCls}">${badgeText}</span>
+          </div>
+          <div class="letter-sub">解锁于 ${esc(l.unlock_date)}${l.opened_at ? ` · 首次打开 ${fmtDateCN(l.opened_at)}` : ""}</div>
+          ${paperHtml}
+          ${openedLetterIds.has(l.id) ? "" : `<button class="btn letter-open-btn" type="button" data-letter-open="${l.id}">拆开信封 💌</button>`}
+          <button class="letter-del" type="button" data-letter-del="${l.id}">删除</button>
+        </div>
+      `;
+      })
+      .join("");
+
+    listEl.querySelectorAll("[data-letter-open]").forEach((btn) => {
+      btn.onclick = async () => {
+        const id = btn.dataset.letterOpen;
+        const letter = latestLetters.find((x) => String(x.id) === String(id));
+        if (!letter) return;
+
+        openedLetterIds.add(letter.id);
+        renderLetterList();
+
+        if (!letter.opened_at) {
+          try {
+            await sb("letters", {
+              method: "PATCH",
+              query: `?id=eq.${id}`,
+              body: { opened_at: new Date().toISOString() },
+              prefer: "return=minimal",
+            });
+            letter.opened_at = new Date().toISOString();
+          } catch (e) {}
+        }
+
+        if (navigator.vibrate) {
+          try {
+            navigator.vibrate([20, 30, 20]);
+          } catch (e) {}
+        }
+      };
+    });
+
+    listEl.querySelectorAll("[data-letter-del]").forEach((btn) => {
+      btn.onclick = async () => {
+        const id = btn.dataset.letterDel;
+        setErr("");
+        try {
+          await sb("letters", {
+            method: "DELETE",
+            query: `?id=eq.${id}`,
+            prefer: "return=minimal",
+          });
+          openedLetterIds.delete(Number(id));
+          await loadLetters({ force: true });
+        } catch (e) {
+          setErr("删除失败：" + e.message);
+        }
+      };
+    });
+  }
+
+  async function loadLetters({ force = false } = {}) {
+    if (!LOGGED_IN) return;
+
+    const now = Date.now();
+    if (!force && now - letterLastSyncAt < 1500) return;
+    letterLastSyncAt = now;
+
+    const seq = ++letterReqSeq;
+    const roleAtLoad = ME;
+
+    try {
+      const data = await sb("letters", {
+        query: "?select=*&order=unlock_date.asc",
+      });
+      if (seq !== letterReqSeq || roleAtLoad !== ME || !LOGGED_IN) return;
+
+      latestLetters = data || [];
+      updateLetterEntry();
+      renderLetterList();
+    } catch (e) {
+      setErr("加载信件失败：" + e.message);
+      updateLetterEntry();
+    }
+  }
+
+  async function submitLetter() {
+    const title = (titleInput && titleInput.value.trim()) || "给未来的信";
+    const content = contentInput ? contentInput.value.trim() : "";
+    const unlockDate = dateInput ? dateInput.value : "";
+
+    setErr("");
+
+    if (!content) {
+      setErr("信的内容不能为空哦");
+      return;
+    }
+    if (!unlockDate) {
+      setErr("请选择解锁日期");
+      return;
+    }
+
+    const remain = getDaysRemaining(unlockDate);
+    if (remain < 0) {
+      setErr("解锁日期不能早于今天");
+      return;
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "封存中…";
+    }
+
+    try {
+      await sb("letters", {
+        method: "POST",
+        body: {
+          author: ME,
+          title,
+          content,
+          unlock_date: unlockDate,
+        },
+        prefer: "return=minimal",
+      });
+
+      resetLetterForm();
+      await loadLetters({ force: true });
+
+      if (navigator.vibrate) {
+        try {
+          navigator.vibrate([30, 40, 30]);
+        } catch (e) {}
+      }
+    } catch (e) {
+      setErr("封存失败：" + e.message);
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "封存这封信 ✨";
+      }
+    }
+  }
+
+  function toggleLetterForm() {
+    letterWriting = !letterWriting;
+    if (formEl) {
+      formEl.style.display = letterWriting ? "flex" : "none";
+    }
+    if (toggleWriteBtn) {
+      toggleWriteBtn.textContent = letterWriting ? "收起" : "✍️ 写信";
+    }
+    if (letterWriting) {
+      if (dateInput && !dateInput.value) {
+        dateInput.value = getDefaultUnlockDate(30);
+      }
+      if (titleInput && !titleInput.value) {
+        const target = ME === "我" ? "给未来的乖乖" : "给未来的姐姐";
+        titleInput.placeholder = `信的主题，如：${target}`;
+      }
+    }
+  }
+
+  function openLetterModal() {
+    if (!modal) return;
+    modal.style.display = "flex";
+    setErr("");
+    if (!dateInput || !dateInput.value) {
+      if (dateInput) dateInput.value = getDefaultUnlockDate(30);
+    }
+    renderLetterList();
+    loadLetters({ force: true });
+  }
+
+  function closeLetterModal() {
+    if (modal) modal.style.display = "none";
+  }
+
+  function resetLetterStateOnSwitch() {
+    letterReqSeq++;
+    letterLastSyncAt = 0;
+    openedLetterIds.clear();
+    resetLetterForm();
+    updateLetterEntry();
+  }
+
+  // 事件
+  if (openBtn) openBtn.onclick = openLetterModal;
+  if (closeBtn) closeBtn.onclick = closeLetterModal;
+  if (toggleWriteBtn) toggleWriteBtn.onclick = toggleLetterForm;
+  if (submitBtn) submitBtn.onclick = submitLetter;
+
+  if (modal) {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeLetterModal();
+    });
+  }
+
+  renderQuickButtons();
+  if (dateInput) dateInput.value = getDefaultUnlockDate(30);
+
+  window.initLetterFeature = () => {
+    resetLetterForm();
+    updateLetterEntry();
+    loadLetters({ force: true });
+  };
+  window.resetLetterStateOnSwitch = resetLetterStateOnSwitch;
+  window.loadLetters = loadLetters;
 })();
 
 /* -----------------------------------------------------

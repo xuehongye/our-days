@@ -589,3 +589,18 @@ const POSTER_THEMES = [
     cardBorder: 'rgba(255,255,255,0.14)'
   }
 ];
+
+/* 20. 时间胶囊 / 给未来的信 */
+const LETTER_QUICK_BUTTONS = [
+  { label: '7天后', days: 7 },
+  { label: '30天后', days: 30 },
+  { label: '100天后', days: 100 },
+  { label: '一周年', special: 'anniversary' }
+];
+
+const LETTER_LOCK_TIPS = [
+  '有些话，要等到那一天才适合拆开。',
+  '时间会替你们保管好这封信。',
+  '还没到日子哦，先期待一下吧。',
+  '这封信正在未来的某个日子等你们。'
+];
