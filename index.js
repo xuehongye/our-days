@@ -476,6 +476,8 @@ function enterApp(){
   renderTreeHome();
   initCouponFeature();
 
+  if(typeof initMatchFeature === 'function') initMatchFeature();
+
   requestAnimationFrame(() => initAllStackCarousels());
 }
 /* -----------------------------------------------------
@@ -3250,6 +3252,246 @@ function initCouponFeature(){
   });
 
   syncVinylPlaying();
+})();
+
+/* -----------------------------------------------------
+   21. 情侣翻牌配对小游戏
+   ----------------------------------------------------- */
+(function initMatchModule(){
+  const MATCH_BEST_KEY = 'couple_match_best_v1';
+
+  let deck = [];
+  let flipped = [];
+  let lockBoard = false;
+  let matchedCount = 0;
+  let moves = 0;
+  let seconds = 0;
+  let timerId = null;
+  let started = false;
+  let gameFinished = false;
+
+  const matchModal = document.getElementById('matchModal');
+  const matchGrid = document.getElementById('matchGrid');
+  const matchMoves = document.getElementById('matchMoves');
+  const matchTime = document.getElementById('matchTime');
+  const matchBest = document.getElementById('matchBest');
+  const matchMessage = document.getElementById('matchMessage');
+
+  function getBestRecord(){
+    try{
+      return JSON.parse(localStorage.getItem(MATCH_BEST_KEY) || 'null');
+    }catch(e){
+      return null;
+    }
+  }
+
+  function saveBestRecord(rec){
+    try{
+      localStorage.setItem(MATCH_BEST_KEY, JSON.stringify(rec));
+    }catch(e){}
+  }
+
+  function formatSeconds(sec){
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function updateBestText(){
+    if(!matchBest) return;
+    const best = getBestRecord();
+    if(!best || !best.moves){
+      matchBest.textContent = '--';
+    }else{
+      matchBest.textContent = `${best.moves} 步`;
+    }
+  }
+
+  function updateStatsUI(){
+    if(matchMoves) matchMoves.textContent = String(moves);
+    if(matchTime) matchTime.textContent = formatSeconds(seconds);
+    updateBestText();
+  }
+
+  function stopTimer(){
+    if(timerId){
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function startTimerIfNeeded(){
+    if(started || gameFinished) return;
+    started = true;
+    timerId = setInterval(() => {
+      if(gameFinished) return;
+      seconds++;
+      if(matchTime) matchTime.textContent = formatSeconds(seconds);
+    }, 1000);
+  }
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildDeck(){
+    const cards = [];
+    MATCH_PAIRS.forEach(pair => {
+      cards.push({ pairId: pair.id, emoji: pair.emoji, label: pair.label });
+      cards.push({ pairId: pair.id, emoji: pair.emoji, label: pair.label });
+    });
+    return shuffle(cards);
+  }
+
+  function renderBoard(){
+    if(!matchGrid) return;
+    matchGrid.innerHTML = deck.map((card, idx) => `
+      <button class="match-card" data-match-idx="${idx}" type="button">
+        <div class="match-card-inner">
+          <div class="match-face match-back">💗</div>
+          <div class="match-face match-front">
+            <span class="m-emoji">${card.emoji}</span>
+            <span class="m-label">${esc(card.label)}</span>
+          </div>
+        </div>
+      </button>
+    `).join('');
+
+    matchGrid.querySelectorAll('.match-card').forEach(btn => {
+      btn.onclick = () => onCardClick(btn);
+    });
+  }
+
+  function resetGameState(){
+    stopTimer();
+    deck = buildDeck();
+    flipped = [];
+    lockBoard = false;
+    matchedCount = 0;
+    moves = 0;
+    seconds = 0;
+    started = false;
+    gameFinished = false;
+
+    if(matchMessage){
+      matchMessage.classList.remove('win');
+      matchMessage.textContent = '翻出两张一样的卡片，全部配对成功就通关啦';
+    }
+
+    updateStatsUI();
+    renderBoard();
+  }
+
+  function onCardClick(btn){
+    if(lockBoard || gameFinished || !btn) return;
+    if(btn.classList.contains('flipped') || btn.classList.contains('matched')) return;
+
+    startTimerIfNeeded();
+    btn.classList.add('flipped');
+
+    const idx = Number(btn.dataset.matchIdx);
+    flipped.push({ btn, idx });
+
+    if(flipped.length === 2){
+      moves++;
+      if(matchMoves) matchMoves.textContent = String(moves);
+
+      const [a, b] = flipped;
+      const cardA = deck[a.idx];
+      const cardB = deck[b.idx];
+
+      if(cardA.pairId === cardB.pairId){
+        // 配对成功
+        a.btn.classList.add('matched');
+        b.btn.classList.add('matched');
+        matchedCount++;
+        flipped = [];
+
+        if(navigator.vibrate){
+          try{ navigator.vibrate(20); }catch(e){}
+        }
+
+        if(matchedCount === MATCH_PAIRS.length){
+          finishGame();
+        }
+      }else{
+        // 配对失败
+        lockBoard = true;
+        a.btn.classList.add('wrong');
+        b.btn.classList.add('wrong');
+
+        setTimeout(() => {
+          a.btn.classList.remove('flipped', 'wrong');
+          b.btn.classList.remove('flipped', 'wrong');
+          flipped = [];
+          lockBoard = false;
+        }, 620);
+      }
+    }
+  }
+
+  function finishGame(){
+    gameFinished = true;
+    stopTimer();
+
+    const msg = MATCH_WIN_MESSAGES[Math.floor(Math.random() * MATCH_WIN_MESSAGES.length)];
+    if(matchMessage){
+      matchMessage.textContent = msg;
+      matchMessage.classList.add('win');
+    }
+
+    const best = getBestRecord();
+    const isBetter = !best || !best.moves || moves < best.moves || (moves === best.moves && seconds < (best.seconds || 9999));
+    if(isBetter){
+      saveBestRecord({ moves, seconds, at: new Date().toISOString() });
+    }
+    updateBestText();
+
+    if(navigator.vibrate){
+      try{ navigator.vibrate([30, 40, 30]); }catch(e){}
+    }
+  }
+
+  function openMatchModal(){
+    if(!matchModal) return;
+    matchModal.style.display = 'flex';
+    resetGameState();
+  }
+
+  function closeMatchModal(){
+    if(!matchModal) return;
+    matchModal.style.display = 'none';
+    stopTimer();
+  }
+
+  function initMatchFeature(){
+    updateBestText();
+
+    const openBtn = document.getElementById('openMatchBtn');
+    const closeBtn = document.getElementById('closeMatchBtn');
+    const restartBtn = document.getElementById('matchRestartBtn');
+
+    if(openBtn) openBtn.onclick = openMatchModal;
+    if(closeBtn) closeBtn.onclick = closeMatchModal;
+    if(restartBtn){
+      restartBtn.onclick = () => {
+        resetGameState();
+      };
+    }
+
+    if(matchModal){
+      matchModal.addEventListener('click', e => {
+        if(e.target === matchModal) closeMatchModal();
+      });
+    }
+  }
+
+  window.initMatchFeature = initMatchFeature;
 })();
 
 /* -----------------------------------------------------

@@ -2994,3 +2994,221 @@ html[data-theme="night"] .vinyl-arm{
     font-size: 7px;
   }
 }
+/* ================= 2×2 互动入口适配 ================= */
+.game-entry-grid .compact-entry{
+  min-height: 112px;
+}
+.wheel-entry-card.compact-entry{
+  padding: 13px 12px;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wheel-entry-card.compact-entry .wheel-entry-actions{
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.wheel-entry-card.compact-entry .wheel-entry-actions .btn{
+  width: 100%;
+  padding: 7px 4px;
+  font-size: 11px;
+  border-radius: 11px;
+}
+.wheel-entry-card.compact-entry .blindbox-sub{
+  white-space: normal;
+}
+.match-entry-card{
+  background: linear-gradient(135deg, rgba(255,241,246,.94), rgba(241,232,255,.94));
+  border: 1px dashed rgba(160,107,255,.45);
+}
+
+/* ================= 情侣翻牌小游戏 ================= */
+.match-modal-card{
+  max-height: 92vh;
+  overflow-y: auto;
+  gap: 10px;
+}
+
+.match-stats{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.match-stat{
+  background: rgba(255,255,255,.78);
+  border: 1px solid rgba(255,255,255,.95);
+  border-radius: 14px;
+  padding: 8px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.match-stat span{
+  font-size: 11px;
+  color: #a89ab0;
+  font-weight: 700;
+}
+.match-stat strong{
+  font-size: 15px;
+  color: #e0568a;
+  font-variant-numeric: tabular-nums;
+}
+
+.match-message{
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #7a5c86;
+  line-height: 1.45;
+  min-height: 18px;
+  padding: 2px 4px;
+}
+.match-message.win{
+  color: #e0568a;
+  animation: celebratePulse 1.2s ease-in-out infinite;
+}
+
+.match-grid{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 2px 0;
+}
+
+.match-card{
+  position: relative;
+  aspect-ratio: 1 / 1;
+  perspective: 600px;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  background: transparent;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.match-card-inner{
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .38s cubic-bezier(.2,.8,.3,1);
+  border-radius: 14px;
+}
+.match-card.flipped .match-card-inner,
+.match-card.matched .match-card-inner{
+  transform: rotateY(180deg);
+}
+.match-face{
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+  box-shadow: 0 6px 14px rgba(170,130,180,.16);
+}
+.match-back{
+  background: linear-gradient(135deg, #ff9bbd, #b88aff);
+  color: #fff;
+  font-size: 20px;
+  border: 1px solid rgba(255,255,255,.6);
+}
+.match-back::after{
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 10px;
+  border: 1px dashed rgba(255,255,255,.45);
+  pointer-events: none;
+}
+.match-front{
+  background: #fff;
+  border: 1px solid rgba(255,255,255,.95);
+  transform: rotateY(180deg);
+}
+.match-front .m-emoji{
+  font-size: 24px;
+  line-height: 1;
+}
+.match-front .m-label{
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #7a5c86;
+  max-width: 92%;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.match-card.matched .match-front{
+  background: linear-gradient(135deg, #ffe3ee, #efe1ff);
+  border-color: rgba(255,107,157,.45);
+  animation: matchPop .42s ease;
+}
+.match-card.wrong .match-front{
+  border-color: rgba(255,90,90,.55);
+}
+@keyframes matchPop{
+  0%{ transform: scale(1); }
+  45%{ transform: scale(1.08); }
+  100%{ transform: scale(1); }
+}
+
+/* 主题适配 */
+html[data-theme="cream"] .match-stat strong,
+html[data-theme="cream"] .match-message.win{ color: #e8626c; }
+html[data-theme="cream"] .match-back{ background: linear-gradient(135deg,#ffb066,#ff6b8b); }
+html[data-theme="cream"] .match-front .m-label{ color: #855f4c; }
+html[data-theme="cream"] .match-entry-card{
+  background: linear-gradient(135deg, rgba(255,244,228,.95), rgba(255,232,236,.95));
+  border-color: rgba(255,138,100,.4);
+}
+
+html[data-theme="mint"] .match-stat strong,
+html[data-theme="mint"] .match-message.win{ color: #249f85; }
+html[data-theme="mint"] .match-back{ background: linear-gradient(135deg,#45d6b8,#7c8cff); }
+html[data-theme="mint"] .match-front .m-label{ color: #496c78; }
+html[data-theme="mint"] .match-entry-card{
+  background: linear-gradient(135deg, rgba(230,252,246,.95), rgba(232,240,255,.95));
+  border-color: rgba(69,214,184,.4);
+}
+
+html[data-theme="night"] .match-stat{
+  background: rgba(255,255,255,.08);
+  border-color: rgba(255,255,255,.14);
+}
+html[data-theme="night"] .match-stat span{ color: #a99bd0; }
+html[data-theme="night"] .match-stat strong,
+html[data-theme="night"] .match-message.win{ color: #ff9cc8; }
+html[data-theme="night"] .match-message{ color: #d9c8ff; }
+html[data-theme="night"] .match-front{
+  background: #2a2444;
+  border-color: rgba(255,255,255,.14);
+}
+html[data-theme="night"] .match-front .m-label{ color: #efe7ff; }
+html[data-theme="night"] .match-card.matched .match-front{
+  background: linear-gradient(135deg, rgba(255,126,179,.25), rgba(179,136,255,.25));
+  border-color: rgba(255,126,179,.45);
+}
+html[data-theme="night"] .match-back{
+  background: linear-gradient(135deg,#ff7eb3,#b388ff);
+}
+html[data-theme="night"] .match-entry-card{
+  background: linear-gradient(135deg, rgba(255,126,179,.14), rgba(179,136,255,.14));
+  border-color: rgba(255,126,179,.35);
+}
+
+@media (max-width: 360px){
+  .match-grid{ gap: 6px; }
+  .match-front .m-emoji{ font-size: 20px; }
+  .match-front .m-label{ font-size: 8.5px; }
+}

@@ -372,3 +372,23 @@ const RECORD_BUBBLES = [
   '姐姐的耳机分你一半 🎧',
   '不管听多少遍，还是想贴着你 🥰'
 ];
+
+/* 17. 情侣翻牌配对小游戏 */
+const MATCH_PAIRS = [
+  { id: 'milktea', emoji: '🧋', label: '奶茶' },
+  { id: 'hug', emoji: '🫂', label: '抱抱' },
+  { id: 'cake', emoji: '🍰', label: '甜品' },
+  { id: 'movie', emoji: '🎬', label: '电影' },
+  { id: 'couple', emoji: '💑', label: '姐姐乖乖' },
+  { id: 'tree', emoji: '🌱', label: '小树' },
+  { id: 'coupon', emoji: '🎫', label: '兑换券' },
+  { id: 'wheel', emoji: '🎡', label: '转盘' }
+];
+
+const MATCH_WIN_MESSAGES = [
+  '全部配对成功！姐姐乖乖默契满分 💕',
+  '翻牌通关啦，奖励一个抱抱 🫂',
+  '好厉害，一看就是心有灵犀 ✨',
+  '配对完成！今天也多喜欢姐姐一点 🌸',
+  '记忆力和默契都在线，乖乖真棒 🥰'
+];

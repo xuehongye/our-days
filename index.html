@@ -247,8 +247,8 @@
         </div>
       </div>
 
-      <!-- 盲盒 + 兑换券 并排 -->
-      <div class="entry-pair-grid">
+      <!-- 互动小游戏 2×2 -->
+      <div class="entry-pair-grid game-entry-grid">
         <div class="card blindbox-card compact-entry" id="blindBoxCard">
           <div class="blindbox-left">
             <div class="blindbox-title">🎁 恋爱盲盒</div>
@@ -264,17 +264,24 @@
           </div>
           <button class="btn btn-ghost" id="openCouponBtn">打开</button>
         </div>
-      </div>
 
-      <!-- 今天吃什么 / 约会去哪 入口 -->
-      <div class="card wheel-entry-card" id="wheelEntryCard">
-        <div class="blindbox-left">
-          <div class="blindbox-title">🎡 选择困难症救星</div>
-          <div class="blindbox-sub">不知道吃什么、去哪玩？让转盘决定</div>
+        <div class="card wheel-entry-card compact-entry" id="wheelEntryCard">
+          <div class="blindbox-left">
+            <div class="blindbox-title">🎡 吃什么 / 去哪</div>
+            <div class="blindbox-sub">选择困难症救星</div>
+          </div>
+          <div class="wheel-entry-actions">
+            <button class="btn btn-ghost" id="openWheelFoodBtn">吃什么</button>
+            <button class="btn btn-ghost" id="openWheelDateBtn">去哪</button>
+          </div>
         </div>
-        <div class="wheel-entry-actions">
-          <button class="btn btn-ghost" id="openWheelFoodBtn">吃什么</button>
-          <button class="btn btn-ghost" id="openWheelDateBtn">去哪</button>
+
+        <div class="card match-entry-card compact-entry" id="matchEntryCard">
+          <div class="blindbox-left">
+            <div class="blindbox-title">🃏 情侣翻牌</div>
+            <div class="blindbox-sub" id="matchEntrySub">记忆配对小游戏</div>
+          </div>
+          <button class="btn btn-ghost" id="openMatchBtn">开始玩</button>
         </div>
       </div>
 
@@ -564,7 +571,7 @@
         <span class="vinyl-arm"></span>
       </button>
     </div>
-    
+
     <!-- 兑换券弹窗 -->
     <div class="modal-mask" id="couponModal" style="display: none">
       <div class="modal-card coupon-modal-card">
@@ -595,6 +602,43 @@
         </div>
 
         <div class="err" id="couponErr" style="display: none"></div>
+      </div>
+    </div>
+
+    <!-- 情侣翻牌配对弹窗 -->
+    <div class="modal-mask" id="matchModal" style="display: none">
+      <div class="modal-card match-modal-card">
+        <div class="modal-head">
+          <span class="music-title">🃏 情侣翻牌配对</span>
+          <button class="music-close" id="closeMatchBtn">✕</button>
+        </div>
+
+        <div class="match-stats">
+          <div class="match-stat">
+            <span>步数</span>
+            <strong id="matchMoves">0</strong>
+          </div>
+          <div class="match-stat">
+            <span>用时</span>
+            <strong id="matchTime">00:00</strong>
+          </div>
+          <div class="match-stat">
+            <span>最佳步数</span>
+            <strong id="matchBest">--</strong>
+          </div>
+        </div>
+
+        <div class="match-message" id="matchMessage">
+          翻出两张一样的卡片，全部配对成功就通关啦
+        </div>
+
+        <div class="match-grid" id="matchGrid"></div>
+
+        <div class="row" style="margin-top: 2px">
+          <button class="btn" id="matchRestartBtn" style="flex: 1">
+            重新开局
+          </button>
+        </div>
       </div>
     </div>
 
